@@ -48,6 +48,12 @@ Also replace `[VOLOPAY_PRIVACY_POLICY_URL]` and `[PRIVACY_CONTACT_EMAIL]` in `si
 2. Register on the live site with your own email, invite a colleague, and change your Status to Approved in the Guests tab. Check that the confirmation email arrives with the calendar invite.
 3. Delete the test rows from Guests, Invites and Email log before sending real invites.
 
+## Admin page
+
+Go to `/admin.html` on the live site (for example `https://volopay-wine-and-dine.netlify.app/admin.html`).
+Set the password first: type it in the "Admin password" row of the Settings tab (at least 8 characters). Share it only with the events team.
+The admin page shows live counts, lets you Approve, Waitlist or Decline with one click (Approve sends the confirmation email), add notes, and export a CSV. After 10 wrong passwords it locks for 10 minutes.
+
 ## Running the event
 
 - Approve a guest: change Status to Approved in the Guests tab. The confirmation email and calendar invite go out within seconds.

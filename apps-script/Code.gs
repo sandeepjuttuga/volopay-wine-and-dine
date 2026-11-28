@@ -169,6 +169,7 @@ function doPost(e) {
     if (body.website) return json_({ ok: true }); // honeypot field filled by bots
     if (body.action === 'register') return json_(register_(body));
     if (body.action === 'invite') return json_(invite_(body));
+    if (body.action === 'admin') return json_(admin_(body));
     return json_({ ok: false, error: 'unknown_action' });
   } catch (err) {
     return json_({ ok: false, error: 'server', detail: String(err) });
@@ -270,6 +271,67 @@ function invite_(b) {
 
   sendInvite_(inv, s);
   return { ok: true, invitesLeft: left - 1 };
+}
+
+/* --------------------------------------------------------------- admin */
+
+function adminAuth_(password) {
+  var cache = CacheService.getScriptCache();
+  var fails = Number(cache.get('admin_fails') || 0);
+  if (fails >= 10) return 'locked';
+  var real = String(settings_()['Admin password'] || '');
+  if (real.length < 8) return 'not_set';
+  if (String(password || '') !== real) {
+    cache.put('admin_fails', String(fails + 1), 600);
+    return 'bad_password';
+  }
+  return '';
+}
+
+function admin_(b) {
+  var authErr = adminAuth_(b.password);
+  if (authErr) return { ok: false, error: authErr };
+  var gsh = sheet_(TAB.guests);
+  var s = settings_();
+
+  if (b.op === 'setStatus') {
+    var allowed = ['Pending', 'Approved', 'Waitlist', 'Declined'];
+    if (allowed.indexOf(b.status) < 0) return { ok: false, error: 'bad_status' };
+    var g = findBy_(gsh, 'Guest ID', b.guestId);
+    if (!g) return { ok: false, error: 'not_found' };
+    setCell_(gsh, g._row, 'Status', b.status);
+    var emailed = false;
+    if (b.status === 'Approved' && !g['Confirmation sent']) {
+      g['Status'] = 'Approved';
+      if (sendTemplate_('approved', g, s, [calendarInvite_(s)])) { setCell_(gsh, g._row, 'Confirmation sent', now_()); emailed = true; }
+      else return { ok: false, error: 'email_failed' };
+    }
+    return { ok: true, emailed: emailed };
+  }
+
+  if (b.op === 'setNote') {
+    var gn = findBy_(gsh, 'Guest ID', b.guestId);
+    if (!gn) return { ok: false, error: 'not_found' };
+    setCell_(gsh, gn._row, 'Admin notes', safe_(b.note));
+    return { ok: true };
+  }
+
+  if (b.op === 'list') {
+    var guests = rows_(gsh).filter(function (r) { return r['Guest ID']; }).map(function (r) {
+      return { id: r['Guest ID'], at: String(r['Registered at']), name: r['Full name'], email: r['Work email'],
+        phone: String(r['Mobile']), company: r['Company'], title: r['Job title'], food: r['Food'], drinks: r['Drinks'],
+        notes: r['Allergies or notes'], invitedBy: r['Invited by'], source: r['Source'], showOnList: r['Show on guest list'],
+        status: r['Status'], confirmed: String(r['Confirmation sent'] || ''), reconfirmed: r['Reconfirmed'],
+        invitesLeft: r['Invites left'], adminNotes: r['Admin notes'] };
+    });
+    var invites = rows_(sheet_(TAB.invites)).filter(function (r) { return r['Invite ID']; }).map(function (r) {
+      return { id: r['Invite ID'], at: String(r['Sent at']), inviter: r['Inviter name'], invitee: r['Invitee name'],
+        email: r['Invitee email'], company: r['Invitee company'], title: r['Invitee title'], status: r['Status'] };
+    });
+    return { ok: true, guests: guests, invites: invites,
+      settings: { seatLimit: Number(s['Seat limit']) || 50, open: s['Registrations open'] === true, eventName: s['Event name'] } };
+  }
+  return { ok: false, error: 'unknown_op' };
 }
 
 /* --------------------------------------------------------- approvals */
