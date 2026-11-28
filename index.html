@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Volopay Wine &amp; Dine · Bangalore, 11 December 2026</title>
+<meta name="description" content="A fine dining evening for CFOs and finance leaders in Bangalore, hosted by Volopay. Friday, 11 December 2026, from 7:30 PM.">
+<meta property="og:title" content="Volopay Wine &amp; Dine · Bangalore">
+<meta property="og:description" content="A fine dining evening for CFOs and finance leaders, hosted by Volopay. Friday, 11 December, from 7:30 PM.">
+<link rel="icon" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="dark">
+  <div class="wrap">
+    <div class="topbar">
+      <a class="brand" href="index.html"><img src="assets/volopay-logo-white.png" alt="Volopay"><span>· Wine &amp; Dine</span></a>
+      <nav class="topnav" aria-label="Main">
+        <a href="#evening">The evening</a>
+        <a href="#how">How it works</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+    </div>
+    <div class="hero">
+      <div class="eyebrow">Volopay Wine &amp; Dine · Bangalore</div>
+      <h1 class="display">Wine and dine with the people who close the books.</h1>
+      <p class="lead">A fine dining evening for CFOs and finance leaders, hosted by Volopay. Good food, good wine, a short conversation worth having, and a table of peers.</p>
+      <div class="facts">
+        <div><small>Date</small><strong>Friday, 11 December 2026</strong></div>
+        <div><small>Time</small><strong>From 7:30 PM</strong></div>
+        <div><small>Venue</small><strong>Bangalore, shared on confirmation</strong></div>
+        <div><small>Seats</small><strong>Limited to 50 guests</strong></div>
+      </div>
+      <div class="actions">
+        <a class="btn" id="register-btn" href="register.html">Register here</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="section" id="evening">
+    <div style="display:flex;flex-direction:column;gap:12px;max-width:640px">
+      <div class="eyebrow">The evening</div>
+      <h2 class="h2">Fine food, good wine, no sales pitch.</h2>
+    </div>
+    <div class="grid">
+      <div class="card"><span class="time">7:30</span><h3 style="font-size:20px">Arrivals and drinks</h3><p>Meet the room over a bar with both alcoholic and non alcoholic options, including mocktails.</p></div>
+      <div class="card"><span class="time">8:15</span><h3 style="font-size:20px">One conversation</h3><p>Fifteen minutes on the problems finance teams are working through right now. Short, candid, and open to the room.</p></div>
+      <div class="card"><span class="time">8:30</span><h3 style="font-size:20px">Dinner with peers</h3><p>Tables are planned to mix companies and roles, so you leave with new contacts, not the people you came with.</p></div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:24px">
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
+      <div class="card"><h3 class="h3">Who you will meet</h3><p>CFOs, finance controllers, heads of finance, AP and treasury leads, and founders who run their own finance function.</p></div>
+      <div class="card"><h3 class="h3">Food and drinks</h3><p>Veg, non veg and Jain menus. Alcoholic and non alcoholic drinks. Tell us your preference and any allergies when you register.</p></div>
+    </div>
+  </section>
+
+  <section class="section" id="how">
+    <h2 class="h2">How it works</h2>
+    <ol class="steps">
+      <li><b>Step 1</b><strong>Register</strong><span>Fill a short form with your details, food and drink preference.</span></li>
+      <li><b>Step 2</b><strong>We confirm</strong><span>Seats are limited, so the Volopay team reviews every registration and emails you once your seat is confirmed.</span></li>
+      <li><b>Step 3</b><strong>Get the details</strong><span>Confirmed guests receive the venue, a calendar invite and a reminder before the evening.</span></li>
+      <li><b>Step 4</b><strong>Invite a peer</strong><span>Know a finance leader who should be there? Add them and they get a personal invite from you, connected by Volopay.</span></li>
+    </ol>
+  </section>
+
+  <section class="section" id="faq">
+    <h2 class="h2">Questions</h2>
+    <div class="faq">
+      <details><summary>Is there a fee?</summary><p>No. The evening is hosted by Volopay and free for confirmed guests.</p></details>
+      <details><summary>Can I bring a colleague?</summary><p>Yes. After you register, add their details and they receive a personal invite that says you invited them. Each guest confirms their own seat.</p></details>
+      <details><summary>Where exactly is it?</summary><p>The venue is in Bangalore and will be shared with confirmed guests by email.</p></details>
+      <details><summary>What if I can no longer come?</summary><p>Use the link in our reminder email to release your seat, so someone on the waitlist can join.</p></details>
+    </div>
+  </section>
+</main>
+
+<footer class="dark">
+  <div class="wrap">
+    <span>Hosted by Volopay</span>
+    <a href="privacy.html">Privacy notice</a>
+  </div>
+</footer>
+
+<script src="assets/app.js"></script>
+<script>
+(async function () {
+  var btn = document.getElementById('register-btn');
+  var src = WD.source();
+  if (src) btn.href = 'register.html?src=' + encodeURIComponent(src);
+  var res = await WD.get('status');
+  if (res && res.ok && res.open === false) {
+    btn.textContent = 'Registrations closed';
+    btn.classList.add('is-disabled');
+    btn.setAttribute('aria-disabled', 'true');
+    btn.removeAttribute('href');
+  }
+})();
+</script>
+</body>
+</html>

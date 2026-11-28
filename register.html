@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Register · Volopay Wine &amp; Dine</title>
+<link rel="icon" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="dark">
+  <div class="wrap topbar">
+    <a class="brand" href="index.html"><img src="assets/volopay-logo-white.png" alt="Volopay"><span>· Wine &amp; Dine</span></a>
+    <span class="topmeta">Friday, 11 December · 7:30 PM · Bangalore</span>
+  </div>
+</header>
+
+<main class="wrap page">
+  <div class="split">
+    <aside>
+      <div class="eyebrow">Register</div>
+      <h1 class="h2">Tell us a little about you.</h1>
+      <p class="lead" style="font-size:17px">Takes about a minute. Seats are limited, so the Volopay team confirms every registration by email.</p>
+      <div class="summary">
+        <div><span>Date</span><span>Fri, 11 Dec 2026</span></div>
+        <div><span>Time</span><span>From 7:30 PM</span></div>
+        <div><span>Venue</span><span>Bangalore, venue TBC</span></div>
+        <div><span>Seats</span><span>Limited to 50</span></div>
+      </div>
+      <div class="note" id="invited-banner" hidden></div>
+    </aside>
+
+    <div class="main">
+      <div class="panel" id="closed-panel" hidden>
+        <h2 class="h3">Registrations are closed</h2>
+        <p class="lead" style="font-size:17px">Thank you for your interest. All seats for this evening have been allocated.</p>
+      </div>
+
+      <form class="panel" id="reg-form" novalidate>
+        <fieldset>
+          <legend>Your details</legend>
+          <div class="fields">
+            <label class="field"><span>Full name <span class="req" aria-hidden="true">*</span></span>
+              <input type="text" name="name" autocomplete="name" required maxlength="120"></label>
+            <label class="field"><span>Work email <span class="req" aria-hidden="true">*</span></span>
+              <input type="email" name="email" autocomplete="email" required maxlength="160"></label>
+            <label class="field"><span>Mobile <span class="req" aria-hidden="true">*</span></span>
+              <input type="tel" name="phone" autocomplete="tel" placeholder="+91 98765 43210" required maxlength="20"></label>
+            <label class="field"><span>Company <span class="req" aria-hidden="true">*</span></span>
+              <input type="text" name="company" autocomplete="organization" required maxlength="120"></label>
+            <label class="field"><span>Job title <span class="req" aria-hidden="true">*</span></span>
+              <input type="text" name="title" autocomplete="organization-title" placeholder="CFO, Finance Controller, Head of AP" required maxlength="120"></label>
+            <label class="field" id="invited-by-field"><span>Invited by (optional)</span>
+              <input type="text" name="invitedBy" placeholder="Name of the person who invited you" maxlength="120"></label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Food preference <span class="req" aria-hidden="true">*</span></legend>
+          <div class="pills">
+            <label class="pill"><input type="radio" name="food" value="Veg" required><span>Veg</span></label>
+            <label class="pill"><input type="radio" name="food" value="Non veg"><span>Non veg</span></label>
+            <label class="pill"><input type="radio" name="food" value="Jain"><span>Jain</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Drinks <span class="req" aria-hidden="true">*</span></legend>
+          <div class="pills">
+            <label class="pill"><input type="radio" name="drinks" value="Alcoholic" required><span>Alcoholic</span></label>
+            <label class="pill"><input type="radio" name="drinks" value="Non alcoholic"><span>Non alcoholic</span></label>
+            <label class="pill"><input type="radio" name="drinks" value="Prefer not to say"><span>Prefer not to say</span></label>
+          </div>
+          <p class="muted" style="margin-top:12px">Used only to plan the bar. Never shown to other guests.</p>
+        </fieldset>
+
+        <label class="field"><span>Allergies or anything else we should know (optional)</span>
+          <textarea name="notes" rows="3" maxlength="500" placeholder="For example, nut allergy"></textarea></label>
+
+        <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+
+        <div class="checks">
+          <label class="check"><input type="checkbox" name="showOnList">Show my name, title and company on the guest list shared with other attendees.</label>
+          <label class="check"><input type="checkbox" name="updates" checked>Send me updates about this evening by email.</label>
+          <label class="check"><input type="checkbox" name="privacy" required><span>I have read the <a href="privacy.html" target="_blank" rel="noopener">privacy notice</a> and agree to Volopay using my details to organise this event.</span></label>
+        </div>
+
+        <div class="alert err" id="form-msg" role="alert" hidden></div>
+
+        <div class="actions">
+          <button class="btn dark-btn" type="submit" id="submit-btn">Register</button>
+          <span class="muted">No fee to attend.</span>
+        </div>
+      </form>
+    </div>
+  </div>
+</main>
+
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  var form = document.getElementById('reg-form');
+  var msg = document.getElementById('form-msg');
+  var btn = document.getElementById('submit-btn');
+  var inviteCode = WD.param('i') || '';
+
+  WD.get('status').then(function (res) {
+    if (res && res.ok && res.open === false) {
+      form.hidden = true;
+      document.getElementById('closed-panel').hidden = false;
+    }
+  });
+
+  if (inviteCode) {
+    WD.get('invite', { code: inviteCode }).then(function (inv) {
+      if (!inv || !inv.ok) return;
+      var f = form.elements;
+      if (!f.name.value) f.name.value = inv.inviteeName || '';
+      if (!f.email.value) f.email.value = inv.inviteeEmail || '';
+      if (!f.company.value) f.company.value = inv.inviteeCompany || '';
+      if (!f.title.value) f.title.value = inv.inviteeTitle || '';
+      var who = inv.inviterName + (inv.inviterTitle || inv.inviterCompany ? ', ' + [inv.inviterTitle, inv.inviterCompany].filter(Boolean).join(' at ') : '');
+      var banner = document.getElementById('invited-banner');
+      banner.textContent = '';
+      banner.append('You were invited by ');
+      var b = document.createElement('strong'); b.textContent = who; banner.append(b);
+      banner.append('. We have added this to your registration.');
+      banner.hidden = false;
+      document.getElementById('invited-by-field').hidden = true;
+    });
+  }
+
+  function validPhone(p) {
+    var d = String(p).replace(/[^\d]/g, '');
+    if (d.length === 12 && d.indexOf('91') === 0) d = d.slice(2);
+    if (d.length === 11 && d.charAt(0) === '0') d = d.slice(1);
+    return /^[6-9]\d{9}$/.test(d) || (String(p).trim().charAt(0) === '+' && d.length >= 8 && d.length <= 15);
+  }
+
+  form.addEventListener('submit', async function (ev) {
+    ev.preventDefault();
+    msg.hidden = true;
+    var f = form.elements;
+    ['name', 'email', 'phone', 'company', 'title'].forEach(function (k) { f[k].removeAttribute('aria-invalid'); });
+
+    var missing = ['name', 'email', 'phone', 'company', 'title'].filter(function (k) { return !f[k].value.trim(); });
+    missing.forEach(function (k) { f[k].setAttribute('aria-invalid', 'true'); });
+    if (missing.length) { WD.show(msg, 'Please fill in all required fields.'); f[missing[0]].focus(); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.value.trim())) { f.email.setAttribute('aria-invalid', 'true'); WD.show(msg, 'Please enter a valid email address.'); f.email.focus(); return; }
+    if (!validPhone(f.phone.value)) { f.phone.setAttribute('aria-invalid', 'true'); WD.show(msg, 'Please enter a valid mobile number.'); f.phone.focus(); return; }
+    if (!f.food.value) { WD.show(msg, 'Please choose your food preference.'); return; }
+    if (!f.drinks.value) { WD.show(msg, 'Please choose your drinks preference.'); return; }
+    if (!f.privacy.checked) { WD.show(msg, 'Please accept the privacy notice to continue.'); return; }
+
+    btn.disabled = true; btn.textContent = 'Registering...';
+    var res = await WD.post({
+      action: 'register',
+      name: f.name.value.trim(), email: f.email.value.trim(), phone: f.phone.value.trim(),
+      company: f.company.value.trim(), title: f.title.value.trim(), invitedBy: f.invitedBy.value.trim(),
+      food: f.food.value, drinks: f.drinks.value, notes: f.notes.value.trim(),
+      showOnList: f.showOnList.checked, updates: f.updates.checked, privacy: f.privacy.checked,
+      inviteCode: inviteCode, source: WD.source(), website: f.website.value
+    });
+    if (res && res.ok && res.code) {
+      location.href = 'confirmed.html?g=' + encodeURIComponent(res.code) + '&new=1';
+      return;
+    }
+    btn.disabled = false; btn.textContent = 'Register';
+    WD.show(msg, WD.message(res));
+  });
+})();
+</script>
+</body>
+</html>

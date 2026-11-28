@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Reconfirm · Volopay Wine &amp; Dine</title>
+<link rel="icon" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="dark">
+  <div class="wrap topbar">
+    <a class="brand" href="index.html"><img src="assets/volopay-logo-white.png" alt="Volopay"><span>· Wine &amp; Dine</span></a>
+    <span class="topmeta">Friday, 11 December · 7:30 PM · Bangalore</span>
+  </div>
+</header>
+<main class="wrap">
+  <div class="center-msg">
+    <h1 class="h2" id="headline">Saving your answer...</h1>
+    <p class="lead" id="text"></p>
+    <div class="actions" id="switch" hidden></div>
+  </div>
+</main>
+<script src="assets/app.js"></script>
+<script>
+(async function () {
+  var code = WD.param('g');
+  var answer = WD.param('a');
+  var h = document.getElementById('headline');
+  var t = document.getElementById('text');
+  if (!code || (answer !== 'yes' && answer !== 'no')) {
+    h.textContent = 'This link is incomplete';
+    t.textContent = 'Please use the buttons in your reconfirmation email.';
+    return;
+  }
+  var res = await WD.get('reconfirm', { code: code, answer: answer });
+  if (!res || !res.ok) { h.textContent = 'We could not save your answer'; t.textContent = WD.message(res); return; }
+  var sw = document.getElementById('switch');
+  var a = document.createElement('a');
+  a.className = 'linkbtn'; a.style.color = 'var(--accent)'; a.style.paddingLeft = '0';
+  if (res.answer === 'Yes') {
+    h.textContent = 'See you on Friday, ' + res.firstName + '.';
+    t.textContent = 'Thank you for confirming. We will send a short reminder with the venue and map on the morning of the event.';
+    a.href = 'reconfirm.html?g=' + encodeURIComponent(code) + '&a=no'; a.textContent = 'Plans changed? Release my seat';
+  } else {
+    h.textContent = 'Thanks for letting us know, ' + res.firstName + '.';
+    t.textContent = 'Your seat has been released so someone on the waitlist can join. We hope to see you at a future Volopay evening.';
+    a.href = 'reconfirm.html?g=' + encodeURIComponent(code) + '&a=yes'; a.textContent = 'Clicked by mistake? I am still coming';
+  }
+  sw.appendChild(a); sw.hidden = false;
+})();
+</script>
+</body>
+</html>

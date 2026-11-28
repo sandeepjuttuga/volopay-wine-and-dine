@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Your registration · Volopay Wine &amp; Dine</title>
+<link rel="icon" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="dark">
+  <div class="wrap topbar">
+    <a class="brand" href="index.html"><img src="assets/volopay-logo-white.png" alt="Volopay"><span>· Wine &amp; Dine</span></a>
+    <span class="topmeta">Friday, 11 December · 7:30 PM · Bangalore</span>
+  </div>
+</header>
+
+<main class="wrap page">
+  <p class="loading" id="loading">Loading your registration...</p>
+
+  <div class="center-msg" id="missing" hidden>
+    <h1 class="h2">Open this page from your email</h1>
+    <p class="lead">This page is personal to each guest. Use the link in your Volopay Wine &amp; Dine email, or register below if you have not yet.</p>
+    <div class="actions"><a class="btn" href="register.html">Register here</a></div>
+  </div>
+
+  <div id="content" hidden style="display:flex;flex-direction:column;gap:48px">
+    <section class="split" style="gap:32px">
+      <div style="flex:2 1 480px;display:flex;flex-direction:column;gap:16px">
+        <span class="chip" id="status-chip">Awaiting confirmation</span>
+        <h1 class="h2" id="headline" style="font-size:clamp(34px,4.5vw,52px)">Thank you. You are registered.</h1>
+        <p class="lead" id="status-text">We have emailed you a copy. You will receive an email from the Volopay team once your seat is confirmed.</p>
+      </div>
+      <ol class="timeline">
+        <li class="done" id="t1"><i>1</i><span><strong>Registration received.</strong> Done.</span></li>
+        <li id="t2"><i>2</i><span><strong>Seat confirmation</strong> by email, with a calendar invite.</span></li>
+        <li id="t3"><i>3</i><span><strong>Venue details</strong> and a reconfirmation email before the evening.</span></li>
+      </ol>
+    </section>
+
+    <section class="panel" style="flex-direction:row;flex-wrap:wrap;gap:40px">
+      <div style="flex:1 1 420px;min-width:0;display:flex;flex-direction:column;gap:20px">
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <h2 class="h3" style="font-size:32px">Invite a finance leader</h2>
+          <p class="lead" style="font-size:16px">You can invite up to <strong id="max-inv">2</strong> peers. They receive a personal invite from you, connected by Volopay, with a link to register.</p>
+        </div>
+
+        <form id="inv-form" novalidate style="display:flex;flex-direction:column;gap:20px">
+          <div class="fields" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px">
+            <label class="field"><span>Their name <span class="req" aria-hidden="true">*</span></span><input type="text" name="name" required maxlength="120"></label>
+            <label class="field"><span>Work email <span class="req" aria-hidden="true">*</span></span><input type="email" name="email" required maxlength="160"></label>
+            <label class="field"><span>Company</span><input type="text" name="company" maxlength="120"></label>
+            <label class="field"><span>Job title</span><input type="text" name="title" maxlength="120"></label>
+          </div>
+          <label class="field"><span>A short note from you (optional, <span id="count">280</span> characters left)</span>
+            <textarea name="note" rows="3" maxlength="280" placeholder="This is the dinner I mentioned. Good people, worth an evening."></textarea></label>
+          <label class="check"><input type="checkbox" name="consent" checked>Volopay may use my name in the invite sent to this person.</label>
+          <div class="alert" id="inv-msg" role="status" hidden></div>
+          <div class="actions">
+            <button class="btn dark-btn" type="submit" id="inv-btn">Send invite</button>
+            <span class="muted" id="left-text"></span>
+          </div>
+        </form>
+        <p class="note" id="none-left" hidden>You have used all your invites. Thank you for bringing great people to the table.</p>
+      </div>
+
+      <div style="flex:1 1 360px;min-width:0;display:flex;flex-direction:column;gap:12px">
+        <span class="muted" style="text-transform:uppercase;letter-spacing:0.1em;font-weight:600;font-size:13px">What they will receive</span>
+        <div class="preview" aria-live="polite">
+          <div class="muted" style="font-size:13px">Subject: <span id="pv-subject">You invited them to Volopay Wine &amp; Dine, Bangalore</span></div>
+          <p>Hi <span id="pv-first">there</span>,</p>
+          <p>You have been invited by <span id="pv-inviter">you</span>, connected by Volopay, to Volopay Wine &amp; Dine, a fine dining evening for finance leaders in Bangalore.</p>
+          <blockquote id="pv-note" hidden></blockquote>
+          <p>Friday, 11 December, from 7:30 PM, Bangalore.</p>
+          <span class="btn" style="align-self:flex-start;min-height:44px;font-size:15px;pointer-events:none">Register here</span>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script src="assets/app.js"></script>
+<script>
+(async function () {
+  var code = WD.param('g');
+  var loading = document.getElementById('loading');
+  if (!code) { loading.hidden = true; document.getElementById('missing').hidden = false; return; }
+
+  var g = await WD.get('guest', { code: code });
+  loading.hidden = true;
+  if (!g || !g.ok) { document.getElementById('missing').hidden = false; return; }
+  var content = document.getElementById('content');
+  content.hidden = false;
+
+  var chip = document.getElementById('status-chip');
+  var headline = document.getElementById('headline');
+  var text = document.getElementById('status-text');
+  var name = g.firstName;
+  if (g.status === 'Approved') {
+    chip.textContent = 'Seat confirmed'; chip.classList.add('ok');
+    headline.textContent = 'You are confirmed, ' + name + '.';
+    text.textContent = 'Your seat is confirmed. Check your email for the calendar invite. Venue details follow before the evening.';
+    document.getElementById('t2').classList.add('done');
+  } else if (g.status === 'Waitlist') {
+    chip.textContent = 'On the waitlist';
+    headline.textContent = 'You are on the waitlist, ' + name + '.';
+    text.textContent = 'All seats are currently taken. We will email you as soon as one opens up.';
+  } else if (g.status === 'Declined') {
+    chip.textContent = 'Registration closed';
+    headline.textContent = 'Thank you for your interest, ' + name + '.';
+    text.textContent = 'We were not able to offer a seat this time. We hope to see you at a future Volopay evening.';
+  } else {
+    headline.textContent = (WD.param('new') ? 'Thank you, ' : 'Hello again, ') + name + '. You are registered.';
+  }
+
+  var left = g.invitesLeft;
+  var form = document.getElementById('inv-form');
+  var leftText = document.getElementById('left-text');
+  function renderLeft() {
+    leftText.textContent = left + (left === 1 ? ' invite left' : ' invites left');
+    if (left <= 0) { form.hidden = true; document.getElementById('none-left').hidden = false; }
+  }
+  renderLeft();
+  if (g.status === 'Declined') { form.hidden = true; }
+
+  // live preview
+  var f = form.elements;
+  var me = g.fullName || name;
+  document.getElementById('pv-inviter').textContent = me;
+  function preview() {
+    var first = WD.first(f.name.value) || 'there';
+    document.getElementById('pv-first').textContent = first;
+    document.getElementById('pv-subject').textContent = me + ' invited you to Volopay Wine & Dine, Bangalore';
+    var note = f.note.value.trim();
+    var q = document.getElementById('pv-note');
+    q.hidden = !note; q.textContent = note ? '"' + note + '"' : '';
+    document.getElementById('count').textContent = 280 - f.note.value.length;
+  }
+  form.addEventListener('input', preview);
+  preview();
+
+  var msg = document.getElementById('inv-msg');
+  var btn = document.getElementById('inv-btn');
+  form.addEventListener('submit', async function (ev) {
+    ev.preventDefault();
+    msg.hidden = true;
+    if (!f.name.value.trim()) { WD.show(msg, 'Please add their name.'); f.name.focus(); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.value.trim())) { WD.show(msg, 'Please enter a valid email address.'); f.email.focus(); return; }
+    if (!f.consent.checked) { WD.show(msg, 'Please confirm that we may use your name in the invite.'); return; }
+    btn.disabled = true; btn.textContent = 'Sending...';
+    var res = await WD.post({ action: 'invite', code: code, name: f.name.value.trim(), email: f.email.value.trim(),
+      company: f.company.value.trim(), title: f.title.value.trim(), note: f.note.value.trim(), consent: f.consent.checked });
+    btn.disabled = false; btn.textContent = 'Send invite';
+    if (res && res.ok) {
+      var sentTo = WD.first(f.name.value);
+      left = res.invitesLeft;
+      form.reset(); f.consent.checked = true; preview();
+      renderLeft();
+      WD.show(msg, 'Invite on its way to ' + sentTo + '.', 'ok');
+      if (left <= 0) { msg.hidden = true; document.getElementById('none-left').textContent = 'Invite on its way to ' + sentTo + '. You have now used all your invites. Thank you for bringing great people to the table.'; }
+    } else {
+      WD.show(msg, WD.message(res));
+    }
+  });
+})();
+</script>
+</body>
+</html>
