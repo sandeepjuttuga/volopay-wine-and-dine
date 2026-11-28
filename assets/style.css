@@ -102,7 +102,7 @@ legend { font-size: 19px; font-weight: 600; margin-bottom: 16px; padding: 0; }
 .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
 label.field { display: flex; flex-direction: column; gap: 8px; font-size: 14px; font-weight: 500; }
 label.field .req { color: var(--accent); }
-input[type=text], input[type=email], input[type=tel], textarea { min-height: 48px; padding: 0 14px; border: 1px solid var(--field); border-radius: 10px; font: 400 16px var(--font); color: var(--ink); background: #FFFFFF; width: 100%; }
+input[type=text], input[type=email], input[type=tel], input[type=password], textarea { min-height: 48px; padding: 0 14px; border: 1px solid var(--field); border-radius: 10px; font: 400 16px var(--font); color: var(--ink); background: #FFFFFF; width: 100%; }
 textarea { padding: 12px 14px; resize: vertical; min-height: 96px; }
 input[aria-invalid=true] { border-color: #C0392B; }
 .pills { display: flex; flex-wrap: wrap; gap: 10px; }

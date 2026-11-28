@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin · Volopay Wine &amp; Dine</title>
+<link rel="icon" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .adm-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .tile { background: #FFFFFF; border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 4px; }
+  .tile small { font-size: 13px; color: var(--muted-2); }
+  .tile strong { font-size: 30px; font-weight: 600; letter-spacing: -0.02em; }
+  .tile.hl { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+  .tile.hl small { color: #B9BBD6; }
+  .mini { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  .mini .tile { gap: 8px; }
+  .mini .row { display: flex; justify-content: space-between; font-size: 15px; }
+  .mini .row b { font-weight: 600; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tab { min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--field); background: #FFFFFF; font: 500 14px var(--font); color: var(--ink); cursor: pointer; }
+  .tab[aria-pressed=true] { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+  .search { flex: 1 1 240px; max-width: 360px; }
+  .ghost { min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--field); background: #FFFFFF; font: 500 14px var(--font); color: var(--ink); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+  .ghost:hover { border-color: var(--ink); color: var(--ink); }
+  .list { display: flex; flex-direction: column; gap: 10px; }
+  .g { background: #FFFFFF; border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1.6fr) minmax(0, 1.4fr) auto; gap: 16px; align-items: start; }
+  @media (max-width: 900px) { .g { grid-template-columns: 1fr; } }
+  .g .who strong { font-size: 17px; display: block; }
+  .g .who span, .g .meta span { display: block; font-size: 14px; color: var(--muted); }
+  .g .meta b { font-weight: 600; color: var(--ink); }
+  .g .acts { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+  @media (max-width: 900px) { .g .acts { justify-content: flex-start; } }
+  .act { min-height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--field); background: #FFFFFF; font: 600 13px var(--font); cursor: pointer; color: var(--ink); }
+  .act.approve { background: #1E7A3C; border-color: #1E7A3C; color: #FFFFFF; }
+  .act[disabled] { opacity: 0.45; cursor: default; }
+  .g .who span.st, .st { display: inline-flex; width: auto; align-items: center; min-height: 26px; padding: 0 10px; border-radius: 999px; font-size: 12px; font-weight: 600; margin-top: 6px; }
+  .st.Pending { background: var(--accent-soft); color: var(--accent-dark); }
+  .st.Approved { background: #D6F0DC; color: #1E4D2B; }
+  .st.Waitlist { background: #FFF1C2; color: #6B4E00; }
+  .st.Declined { background: #F6D5D5; color: #7A1F1F; }
+  .note-in { margin-top: 8px; min-height: 36px !important; font-size: 14px !important; }
+  table.inv { width: 100%; border-collapse: collapse; background: #FFFFFF; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; font-size: 14px; }
+  table.inv th, table.inv td { text-align: left; padding: 10px 14px; border-bottom: 1px solid #EEEEF4; vertical-align: top; }
+  table.inv th { background: #F1F1F7; font-weight: 600; }
+  .tablebox { overflow-x: auto; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: #FFFFFF; padding: 12px 20px; border-radius: 999px; font-size: 15px; z-index: 10; }
+</style>
+</head>
+<body>
+<header class="dark">
+  <div class="wrap topbar">
+    <a class="brand" href="index.html"><img src="assets/volopay-logo-white.png" alt="Volopay"><span>· Wine &amp; Dine admin</span></a>
+    <div style="display:flex;gap:16px;align-items:center">
+      <a href="https://docs.google.com/spreadsheets/d/1-BugPf2GWgkDkLgn99TAdSDH8bUXqy0cP5lAZlGd2l8/edit" target="_blank" rel="noopener" style="color:#DDE3EE;font-size:14px">Open Google Sheet</a>
+      <button class="linkbtn" id="logout" type="button" hidden style="font-size:14px">Sign out</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap page" style="padding-top:40px">
+  <form class="panel" id="login" style="max-width:440px;margin:40px auto" novalidate>
+    <h1 class="h3">Admin sign in</h1>
+    <p class="muted" style="font-size:15px">For the Volopay events team only.</p>
+    <label class="field"><span>Admin password</span><input type="password" name="password" autocomplete="current-password" required></label>
+    <div class="alert err" id="login-msg" role="alert" hidden></div>
+    <button class="btn dark-btn" type="submit" id="login-btn">Sign in</button>
+  </form>
+
+  <div id="app" hidden style="display:flex;flex-direction:column;gap:28px">
+    <div class="adm-bar">
+      <div>
+        <h1 class="h2" style="font-size:34px">Registrations</h1>
+        <p class="muted" id="updated"></p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <span class="chip" id="reg-state"></span>
+        <button class="ghost" type="button" id="refresh">Refresh</button>
+        <button class="ghost" type="button" id="export">Export CSV</button>
+      </div>
+    </div>
+
+    <div class="tiles">
+      <div class="tile hl"><small>Seats left</small><strong id="k-left">0</strong></div>
+      <div class="tile"><small>Registered</small><strong id="k-total">0</strong></div>
+      <div class="tile"><small>Pending</small><strong id="k-pending">0</strong></div>
+      <div class="tile"><small>Approved</small><strong id="k-approved">0</strong></div>
+      <div class="tile"><small>Waitlist</small><strong id="k-waitlist">0</strong></div>
+      <div class="tile"><small>Declined</small><strong id="k-declined">0</strong></div>
+    </div>
+
+    <div class="mini">
+      <div class="tile"><small>Food (approved)</small><div class="row"><span>Veg</span><b id="f-veg">0</b></div><div class="row"><span>Non veg</span><b id="f-nonveg">0</b></div><div class="row"><span>Jain</span><b id="f-jain">0</b></div></div>
+      <div class="tile"><small>Drinks (approved)</small><div class="row"><span>Alcoholic</span><b id="d-alc">0</b></div><div class="row"><span>Non alcoholic</span><b id="d-non">0</b></div><div class="row"><span>Prefer not to say</span><b id="d-none">0</b></div></div>
+      <div class="tile"><small>Reconfirmation (approved)</small><div class="row"><span>Coming</span><b id="r-yes">0</b></div><div class="row"><span>Not coming</span><b id="r-no">0</b></div><div class="row"><span>No reply yet</span><b id="r-wait">0</b></div></div>
+      <div class="tile"><small>Invites</small><div class="row"><span>Sent</span><b id="i-sent">0</b></div><div class="row"><span>Registered</span><b id="i-reg">0</b></div><div class="row"><span>Declined</span><b id="i-dec">0</b></div></div>
+    </div>
+
+    <section style="display:flex;flex-direction:column;gap:14px">
+      <div class="adm-bar">
+        <div class="tabs" role="group" aria-label="Filter by status" id="tabs"></div>
+        <input class="search" type="text" id="q" placeholder="Search name, company, email" aria-label="Search guests">
+      </div>
+      <div class="list" id="list"></div>
+      <p class="muted" id="empty" hidden>No guests match this view.</p>
+    </section>
+
+    <section style="display:flex;flex-direction:column;gap:14px">
+      <h2 class="h3">Invites</h2>
+      <div class="tablebox"><table class="inv"><thead><tr><th>Sent</th><th>Invited by</th><th>Invitee</th><th>Company</th><th>Status</th></tr></thead><tbody id="inv-body"></tbody></table></div>
+    </section>
+  </div>
+</main>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  var KEY = 'wd_admin_pw';
+  var state = { guests: [], invites: [], settings: {}, filter: 'Pending', q: '' };
+  var $ = function (id) { return document.getElementById(id); };
+  var ADMIN_ERRORS = { bad_password: 'That password is not right.', locked: 'Too many attempts. Try again in 10 minutes.',
+    not_set: 'Admin access is not set up yet. Add an Admin password (at least 8 characters) in the Settings tab of the Google Sheet.',
+    email_failed: 'Status saved, but the confirmation email failed. Check the Email log tab.' };
+  function errText(res) { return (res && ADMIN_ERRORS[res.error]) || WD.message(res); }
+  function pw() { try { return sessionStorage.getItem(KEY) || ''; } catch (e) { return ''; } }
+  function toast(t) { var el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { el.hidden = true; }, 3200); }
+  function call(op, extra) { return WD.post(Object.assign({ action: 'admin', op: op, password: pw() }, extra || {})); }
+
+  function signOut() { try { sessionStorage.removeItem(KEY); } catch (e) {} $('app').hidden = true; $('login').hidden = false; $('logout').hidden = true; }
+  $('logout').addEventListener('click', signOut);
+
+  $('login').addEventListener('submit', async function (ev) {
+    ev.preventDefault();
+    var p = this.elements.password.value;
+    if (!p) return;
+    try { sessionStorage.setItem(KEY, p); } catch (e) {}
+    $('login-btn').disabled = true; $('login-btn').textContent = 'Signing in...';
+    var ok = await load();
+    $('login-btn').disabled = false; $('login-btn').textContent = 'Sign in';
+    if (!ok) { try { sessionStorage.removeItem(KEY); } catch (e) {} }
+  });
+
+  async function load() {
+    var res = await call('list');
+    if (!res || !res.ok) {
+      if (!$('app').hidden) { toast(errText(res)); if (res && /password|locked|not_set/.test(res.error)) signOut(); return false; }
+      WD.show($('login-msg'), errText(res)); return false;
+    }
+    state.guests = res.guests; state.invites = res.invites; state.settings = res.settings;
+    $('login').hidden = true; $('app').hidden = false; $('logout').hidden = false; $('login-msg').hidden = true;
+    render();
+    $('updated').textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    return true;
+  }
+
+  function count(list, fn) { return list.filter(fn).length; }
+
+  function render() {
+    var g = state.guests, s = state.settings;
+    var appr = g.filter(function (x) { return x.status === 'Approved'; });
+    $('k-total').textContent = g.length;
+    $('k-pending').textContent = count(g, function (x) { return x.status === 'Pending'; });
+    $('k-approved').textContent = appr.length;
+    $('k-waitlist').textContent = count(g, function (x) { return x.status === 'Waitlist'; });
+    $('k-declined').textContent = count(g, function (x) { return x.status === 'Declined'; });
+    $('k-left').textContent = Math.max(0, (s.seatLimit || 50) - appr.length);
+    $('f-veg').textContent = count(appr, function (x) { return x.food === 'Veg'; });
+    $('f-nonveg').textContent = count(appr, function (x) { return x.food === 'Non veg'; });
+    $('f-jain').textContent = count(appr, function (x) { return x.food === 'Jain'; });
+    $('d-alc').textContent = count(appr, function (x) { return x.drinks === 'Alcoholic'; });
+    $('d-non').textContent = count(appr, function (x) { return x.drinks === 'Non alcoholic'; });
+    $('d-none').textContent = count(appr, function (x) { return x.drinks === 'Prefer not to say'; });
+    $('r-yes').textContent = count(appr, function (x) { return x.reconfirmed === 'Yes'; });
+    $('r-no').textContent = count(g, function (x) { return x.reconfirmed === 'No'; });
+    $('r-wait').textContent = count(appr, function (x) { return !x.reconfirmed; });
+    $('i-sent').textContent = state.invites.length;
+    $('i-reg').textContent = count(state.invites, function (x) { return x.status === 'Registered'; });
+    $('i-dec').textContent = count(state.invites, function (x) { return x.status === 'Declined'; });
+    var rs = $('reg-state'); rs.textContent = s.open ? 'Registrations open' : 'Registrations closed'; rs.className = 'chip' + (s.open ? ' ok' : '');
+
+    var tabs = $('tabs'); tabs.textContent = '';
+    ['Pending', 'Approved', 'Waitlist', 'Declined', 'All'].forEach(function (t) {
+      var n = t === 'All' ? g.length : count(g, function (x) { return x.status === t; });
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'tab'; b.textContent = t + ' (' + n + ')';
+      b.setAttribute('aria-pressed', String(state.filter === t));
+      b.addEventListener('click', function () { state.filter = t; render(); });
+      tabs.appendChild(b);
+    });
+
+    var q = state.q.toLowerCase();
+    var shown = g.filter(function (x) {
+      if (state.filter !== 'All' && x.status !== state.filter) return false;
+      if (!q) return true;
+      return [x.name, x.company, x.email, x.title, x.invitedBy].join(' ').toLowerCase().indexOf(q) >= 0;
+    }).slice().reverse();
+    var list = $('list'); list.textContent = '';
+    $('empty').hidden = shown.length > 0;
+    shown.forEach(function (x) { list.appendChild(card(x)); });
+
+    var tb = $('inv-body'); tb.textContent = '';
+    state.invites.slice().reverse().forEach(function (i) {
+      var tr = document.createElement('tr');
+      [i.at, i.inviter, i.invitee + ' · ' + i.email, [i.title, i.company].filter(Boolean).join(', '), i.status].forEach(function (v) {
+        var td = document.createElement('td'); td.textContent = v || ''; tr.appendChild(td);
+      });
+      tb.appendChild(tr);
+    });
+    if (!state.invites.length) { var tr = document.createElement('tr'); var td = document.createElement('td'); td.colSpan = 5; td.textContent = 'No invites sent yet.'; td.className = 'muted'; tr.appendChild(td); tb.appendChild(tr); }
+  }
+
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  function card(x) {
+    var c = el('div', 'g');
+    var who = el('div', 'who');
+    who.appendChild(el('strong', null, x.name));
+    who.appendChild(el('span', null, [x.title, x.company].filter(Boolean).join(' at ')));
+    var em = el('a', null, x.email); em.href = 'mailto:' + x.email; em.style.fontSize = '14px'; em.style.display = 'block'; who.appendChild(em);
+    var ph = el('a', null, x.phone); ph.href = 'tel:' + String(x.phone).replace(/[^\d+]/g, ''); ph.style.fontSize = '14px'; who.appendChild(ph);
+    who.appendChild(el('span', 'st ' + x.status, x.status));
+
+    var meta = el('div', 'meta');
+    var line = function (label, val) { if (!val) return; var sp = el('span'); var b = el('b', null, label + ': '); sp.appendChild(b); sp.appendChild(document.createTextNode(val)); meta.appendChild(sp); };
+    line('Food', x.food); line('Drinks', x.drinks); line('Notes', x.notes);
+    line('Invited by', x.invitedBy); line('Source', x.source);
+
+    var meta2 = el('div', 'meta');
+    var line2 = function (label, val) { if (!val) return; var sp = el('span'); sp.appendChild(el('b', null, label + ': ')); sp.appendChild(document.createTextNode(val)); meta2.appendChild(sp); };
+    line2('Registered', x.at); line2('Confirmation sent', x.confirmed); line2('Reconfirmed', x.reconfirmed);
+    line2('Invites left', String(x.invitesLeft)); line2('Guest list', x.showOnList);
+    var note = document.createElement('input'); note.type = 'text'; note.className = 'note-in'; note.placeholder = 'Admin note (saved when you leave the box)';
+    note.value = x.adminNotes || ''; note.setAttribute('aria-label', 'Admin note for ' + x.name);
+    note.addEventListener('change', async function () {
+      var r = await call('setNote', { guestId: x.id, note: note.value });
+      if (r && r.ok) { x.adminNotes = note.value; toast('Note saved'); } else toast(errText(r));
+    });
+    meta2.appendChild(note);
+
+    var acts = el('div', 'acts');
+    [['Approved', 'Approve', 'approve'], ['Waitlist', 'Waitlist', ''], ['Declined', 'Decline', ''], ['Pending', 'Back to pending', '']].forEach(function (a) {
+      if (a[0] === 'Pending' && x.status === 'Pending') return;
+      var b = el('button', 'act ' + a[2], a[1]); b.type = 'button';
+      b.disabled = x.status === a[0];
+      b.addEventListener('click', async function () {
+        if (a[0] === 'Approved' && !x.confirmed && !confirm('Approve ' + x.name + '? This sends the confirmation email with the calendar invite now.')) return;
+        acts.querySelectorAll('button').forEach(function (k) { k.disabled = true; });
+        var r = await call('setStatus', { guestId: x.id, status: a[0] });
+        if (r && r.ok) {
+          x.status = a[0];
+          if (r.emailed) x.confirmed = 'just now';
+          toast(x.name + ': ' + a[0] + (r.emailed ? '. Confirmation email sent.' : ''));
+        } else toast(errText(r));
+        render();
+      });
+      acts.appendChild(b);
+    });
+
+    c.appendChild(who); c.appendChild(meta); c.appendChild(meta2); c.appendChild(acts);
+    return c;
+  }
+
+  $('q').addEventListener('input', function () { state.q = this.value; render(); });
+  $('refresh').addEventListener('click', load);
+  $('export').addEventListener('click', function () {
+    var cols = ['id', 'at', 'name', 'email', 'phone', 'company', 'title', 'food', 'drinks', 'notes', 'invitedBy', 'source', 'showOnList', 'status', 'confirmed', 'reconfirmed', 'invitesLeft', 'adminNotes'];
+    var head = ['Guest ID', 'Registered at', 'Full name', 'Work email', 'Mobile', 'Company', 'Job title', 'Food', 'Drinks', 'Allergies or notes', 'Invited by', 'Source', 'Show on guest list', 'Status', 'Confirmation sent', 'Reconfirmed', 'Invites left', 'Admin notes'];
+    var cell = function (v) { v = String(v == null ? '' : v); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+    var csv = [head.map(cell).join(',')].concat(state.guests.map(function (g) { return cols.map(function (k) { return cell(g[k]); }).join(','); })).join('\r\n');
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'wine-and-dine-guests.csv'; document.body.appendChild(a); a.click(); a.remove();
+  });
+
+  if (pw()) load(); else $('login').elements.password.focus();
+})();
+</script>
+</body>
+</html>
