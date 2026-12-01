@@ -10,7 +10,7 @@
 <link rel="icon" href="assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@300;400;500;600&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=5">
+<link rel="stylesheet" href="assets/style.css?v=6">
 </head>
 <body>
 <header class="site-head">
@@ -165,8 +165,6 @@
               <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
 
               <div class="checks">
-                <label class="check" data-accept><input type="checkbox" name="showOnList">Show my name, title and company on the guest list shared with other attendees.</label>
-                <label class="check" data-accept><input type="checkbox" name="updates" checked>Send me updates about this evening by email.</label>
                 <label class="check"><input type="checkbox" name="privacy"><span>I have read the <a href="privacy.html" target="_blank" rel="noopener">privacy notice</a> and agree to Volopay using my details for this event.</span></label>
               </div>
 
@@ -196,7 +194,7 @@
   </div>
 </footer>
 
-<script src="assets/app.js?v=5"></script>
+<script src="assets/app.js?v=6"></script>
 <script>
 (function () {
   // countdown to Friday 11 December 2026, 7:30 PM India time
@@ -289,7 +287,7 @@
       name: f.name.value.trim(), email: f.email.value.trim(), phone: accept ? f.phone.value.trim() : '',
       company: f.company.value.trim(), title: f.title.value.trim(), invitedBy: accept ? f.invitedBy.value.trim() : '',
       food: accept ? f.food.value : '', drinks: accept ? f.drinks.value : '', notes: '',
-      showOnList: accept && f.showOnList.checked, updates: accept && f.updates.checked, privacy: f.privacy.checked,
+      showOnList: false, updates: accept, privacy: f.privacy.checked,
       inviteCode: inviteCode, source: WD.source(), website: f.website.value
     });
     if (res && res.ok && res.code) { location.href = 'confirmed.html?g=' + encodeURIComponent(res.code) + '&new=1'; return; }
