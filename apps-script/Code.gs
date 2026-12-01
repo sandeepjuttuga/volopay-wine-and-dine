@@ -88,7 +88,10 @@ function esc_(v) {
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
-function firstName_(full) { return String(full || '').trim().split(/\s+/)[0] || 'there'; }
+function firstName_(full) {
+  var f = String(full || '').trim().split(/\s+/)[0] || '';
+  return f ? f.charAt(0).toUpperCase() + f.slice(1) : 'Guest';
+}
 
 function validEmail_(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(e || '').trim()); }
 
@@ -497,7 +500,15 @@ function details_(rows) {
 
 function signoff_(s) {
   var name = String(s['Sender name'] || '').trim();
-  return '<p style="margin-top:24px">' + (name ? esc_(name) + '<br>' : '') + 'Volopay</p>';
+  return '<p style="margin-top:28px">Warm regards,<br>' + (name ? esc_(name) + '<br>Volopay' : 'Team Volopay') + '</p>';
+}
+
+function eventRows_(s, withDress) {
+  var venue = [s['Venue name'], s['Venue address']].filter(String).join(', ');
+  var rows = [['Date', esc_(s['Event date'])], ['Time', '7:30 PM onwards'],
+    ['Location', venue ? esc_(venue) : 'Whitefield, ' + esc_(s['City'] || 'Bengaluru')]];
+  if (withDress) rows.push(['Dress', 'Smart casual']);
+  return details_(rows);
 }
 
 function buildTemplate_(type, g, s) {
@@ -513,29 +524,34 @@ function buildTemplate_(type, g, s) {
 
   switch (type) {
     case 'registered':
-      subject = "We've received your registration for " + (s['Event name'] || 'Finance After Hours');
-      html = '<p>Hi ' + first + ',</p><p>Thank you for registering for ' + ev + ' on ' + date + ', from 7:30 PM in ' + city + '.</p>' +
-        '<p>Seats are limited to ' + esc_(s['Seat limit'] || 50) + ', so our team reviews every registration. We\'ll email you as soon as your seat is confirmed.</p>';
+      subject = 'Thank you for registering: ' + (s['Event name'] || 'Finance After Hours');
+      html = '<p>Dear ' + first + ',</p>' +
+        '<p>Thank you for registering for ' + ev + ', a private evening for finance leaders hosted by Volopay.</p>' +
+        '<p>We have received your details, and our team will be in touch shortly to confirm your seat.</p>' +
+        eventRows_(s, false);
       break;
 
     case 'approved':
       subject = 'Your seat is confirmed: ' + (s['Event name'] || 'Finance After Hours') + ', ' + shortDate_(s);
-      html = '<p>Hi ' + first + ',</p><p>Your seat at ' + ev + ' is confirmed.</p>' +
-        details_([['Date', date], ['Time', '7:30 PM onwards'], ['Venue', venue || 'Whitefield, ' + city + '. We\'ll send the full address closer to the date.'], ['Dress', 'Smart casual']]) +
-        '<p>A calendar invite is attached so the evening is in your diary.</p>' +
-        '<p>Know a finance leader who should be there? You can invite up to ' + esc_(s['Invites per guest'] || 2) + ' peers.</p>' +
-        button_(guestLink, 'Invite a peer');
+      html = '<p>Dear ' + first + ',</p>' +
+        '<p>We are pleased to confirm your seat at ' + ev + '.</p>' +
+        eventRows_(s, true) +
+        (venue ? '' : '<p>We will share the full venue address with you closer to the date.</p>') +
+        '<p>A calendar invitation is attached for your convenience.</p>' +
+        '<p>If you know a finance leader who would enjoy the evening, you are welcome to invite them using the link below.</p>' +
+        button_(guestLink, 'Invite a peer') +
+        '<p style="margin-top:20px">We look forward to welcoming you.</p>';
       break;
 
     case 'venue':
       subject = 'Venue details for ' + (s['Event name'] || 'Finance After Hours') + ' on Friday';
-      html = '<p>Hi ' + first + ',</p><p>Here are the details for Friday evening.</p>' +
+      html = '<p>Dear ' + first + ',</p><p>Here are the details for Friday evening.</p>' +
         details_([['Venue', venue], ['Map', map], ['Parking', esc_(s['Parking notes'])], ['Arrival', '7:30 PM, a short toast at 8:00 PM, dinner at 8:30 PM'], ['Dress', 'Smart casual']]);
       break;
 
     case 'reconfirm':
       subject = 'Are you still joining us on Friday?';
-      html = '<p>Hi ' + first + ',</p><p>We\'re finalising the tables and the menu for ' + ev + ' on ' + date + '. Please confirm with one click:</p>' +
+      html = '<p>Dear ' + first + ',</p><p>We\'re finalising the tables and the menu for ' + ev + ' on ' + date + '. Please confirm with one click:</p>' +
         '<p>' + button_(site + '/reconfirm.html?g=' + encodeURIComponent(g['Guest link code']) + '&a=yes', "Yes, I'm coming") +
         button_(site + '/reconfirm.html?g=' + encodeURIComponent(g['Guest link code']) + '&a=no', "I can't make it", true) + '</p>' +
         '<p>If your plans have changed, letting us know means someone on the waitlist can take your seat.</p>';
@@ -544,20 +560,20 @@ function buildTemplate_(type, g, s) {
     case 'dayof':
       subject = 'See you tonight at 7:30 PM';
       var contact = s['Contact name'] && s['Contact phone'] ? '<p>If you need help finding us, call ' + esc_(s['Contact name']) + ' on ' + esc_(s['Contact phone']) + '.</p>' : '';
-      html = '<p>Hi ' + first + ',</p><p>A quick reminder that ' + ev + ' is tonight.</p>' +
+      html = '<p>Dear ' + first + ',</p><p>A quick reminder that ' + ev + ' is tonight.</p>' +
         details_([['Venue', venue], ['Map', map], ['Time', 'From 7:30 PM']]) + contact;
       break;
 
     case 'regret':
       subject = 'Thank you for letting us know';
-      html = '<p>Hi ' + first + ',</p><p>Thank you for replying to our invitation to ' + ev + '. We\'re sorry you can\'t make it this time.</p>' +
+      html = '<p>Dear ' + first + ',</p><p>Thank you for replying to our invitation to ' + ev + '. We\'re sorry you can\'t make it this time.</p>' +
         '<p>We\'ll keep you in mind for the next Volopay evening.</p>';
       break;
 
     case 'thanks':
       subject = 'Thank you for joining us last night';
       var fb = s['Feedback form link'] ? '<p>We\'d value two minutes of your feedback so the next evening is even better.</p>' + button_(s['Feedback form link'], 'Share feedback') : '';
-      html = '<p>Hi ' + first + ',</p><p>Thank you for joining ' + ev + '. It was good to have you at the table.</p>' + fb;
+      html = '<p>Dear ' + first + ',</p><p>Thank you for joining ' + ev + '. It was good to have you at the table.</p>' + fb;
       break;
   }
   return { subject: subject, html: wrap_(html + signoff_(s), s) };
@@ -577,14 +593,16 @@ function sendTemplate_(type, g, s, attachments) {
 function sendInvite_(inv, s) {
   var site = site_(s);
   var who = esc_(inv['Inviter name']) + (inv['Inviter title'] || inv['Inviter company'] ?
-    ', ' + esc_([inv['Inviter title'], inv['Inviter company']].filter(String).join(' at ')) : '');
-  var note = inv['Note'] ? '<blockquote style="margin:12px 0;padding:12px 16px;background:#F7F7FB;border-radius:10px;font-style:italic">"' + esc_(inv['Note']) + '"</blockquote>' : '';
-  var html = '<p>Hi ' + esc_(firstName_(inv['Invitee name'])) + ',</p>' +
-    '<p>You have been invited by ' + who + ', connected by Volopay, to ' + esc_(s['Event name']) +
-    ', a private, invite only evening for the CFOs, VPs and heads of finance of ' + esc_(s['City'] || 'Bengaluru') + '.</p>' + note +
-    '<p>' + esc_(s['Event date']) + ', 7:30 PM onwards, Whitefield, ' + esc_(s['City'] || 'Bengaluru') + '. Dress: smart casual.</p>' +
+    ', ' + esc_([inv['Inviter title'], inv['Inviter company']].filter(String).join(' at ')) + ',' : '');
+  var note = inv['Note'] ? '<p style="margin:16px 0 4px;color:#6B655B">A note from ' + esc_(firstName_(inv['Inviter name'])) + ':</p>' +
+    '<blockquote style="margin:0 0 16px;padding:12px 16px;border-left:2px solid #C9A96E;background:#FAF7F0;font-family:Georgia,serif;font-style:italic">"' + esc_(inv['Note']) + '"</blockquote>' : '';
+  var html = '<p>Dear ' + esc_(firstName_(inv['Invitee name'])) + ',</p>' +
+    '<p>' + who + ' has invited you to join ' + esc_(s['Event name'] || 'Finance After Hours') +
+    ', a private evening for finance leaders in ' + esc_(s['City'] || 'Bengaluru') + ', hosted by Volopay.</p>' + note +
+    eventRows_(s, true) +
+    '<p>Please use the link below to view your invitation and let us know if you can join.</p>' +
     button_(site + '/invite.html?i=' + encodeURIComponent(inv['Invite link code']), 'View your invitation');
-  var subject = inv['Inviter name'] + ' invited you to ' + (s['Event name'] || 'Finance After Hours') + ', ' + (s['City'] || 'Bengaluru');
+  var subject = inv['Inviter name'] + ' has invited you to ' + (s['Event name'] || 'Finance After Hours');
   return send_(inv['Invitee email'], subject, wrap_(html + signoff_(s), s), inv['Invite ID'], 'invite', s);
 }
 
