@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Admin · Volopay Wine &amp; Dine</title>
+<title>Admin · Finance After Hours</title>
 <link rel="icon" href="assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600&display=swap">
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/admin.css">
 <style>
   .adm-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
   .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
@@ -43,6 +43,7 @@
   .st.Approved { background: #D6F0DC; color: #1E4D2B; }
   .st.Waitlist { background: #FFF1C2; color: #6B4E00; }
   .st.Declined { background: #F6D5D5; color: #7A1F1F; }
+  .st.Not { background: #ECEAE6; color: #4A4640; }
   .note-in { margin-top: 8px; min-height: 36px !important; font-size: 14px !important; }
   table.inv { width: 100%; border-collapse: collapse; background: #FFFFFF; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; font-size: 14px; }
   table.inv th, table.inv td { text-align: left; padding: 10px 14px; border-bottom: 1px solid #EEEEF4; vertical-align: top; }
@@ -54,7 +55,7 @@
 <body>
 <header class="dark">
   <div class="wrap topbar">
-    <a class="brand" href="index.html"><img src="assets/volopay-logo-white.png" alt="Volopay"><span>· Wine &amp; Dine admin</span></a>
+    <a class="brand" href="index.html"><img src="assets/volopay-logo-white.png" alt="Volopay"><span>· Finance After Hours admin</span></a>
     <div style="display:flex;gap:16px;align-items:center">
       <button class="linkbtn" id="logout" type="button" hidden style="font-size:14px">Sign out</button>
     </div>
@@ -91,6 +92,7 @@
       <div class="tile"><small>Approved</small><strong id="k-approved">0</strong></div>
       <div class="tile"><small>Waitlist</small><strong id="k-waitlist">0</strong></div>
       <div class="tile"><small>Declined</small><strong id="k-declined">0</strong></div>
+      <div class="tile"><small>Not attending</small><strong id="k-notatt">0</strong></div>
     </div>
 
     <div class="mini">
@@ -163,11 +165,12 @@
   function render() {
     var g = state.guests, s = state.settings;
     var appr = g.filter(function (x) { return x.status === 'Approved'; });
-    $('k-total').textContent = g.length;
+    $('k-total').textContent = count(g, function (x) { return x.status !== 'Not attending'; });
     $('k-pending').textContent = count(g, function (x) { return x.status === 'Pending'; });
     $('k-approved').textContent = appr.length;
     $('k-waitlist').textContent = count(g, function (x) { return x.status === 'Waitlist'; });
     $('k-declined').textContent = count(g, function (x) { return x.status === 'Declined'; });
+    $('k-notatt').textContent = count(g, function (x) { return x.status === 'Not attending'; });
     $('k-left').textContent = Math.max(0, (s.seatLimit || 50) - appr.length);
     $('f-veg').textContent = count(appr, function (x) { return x.food === 'Veg'; });
     $('f-nonveg').textContent = count(appr, function (x) { return x.food === 'Non veg'; });
@@ -184,7 +187,7 @@
     var rs = $('reg-state'); rs.textContent = s.open ? 'Registrations open' : 'Registrations closed'; rs.className = 'chip' + (s.open ? ' ok' : '');
 
     var tabs = $('tabs'); tabs.textContent = '';
-    ['Pending', 'Approved', 'Waitlist', 'Declined', 'All'].forEach(function (t) {
+    ['Pending', 'Approved', 'Waitlist', 'Declined', 'Not attending', 'All'].forEach(function (t) {
       var n = t === 'All' ? g.length : count(g, function (x) { return x.status === t; });
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'tab'; b.textContent = t + ' (' + n + ')';
