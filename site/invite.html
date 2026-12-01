@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>You are invited · Volopay Wine &amp; Dine</title>
-<meta property="og:title" content="You are invited to Volopay Wine &amp; Dine">
-<meta property="og:description" content="A fine dining evening for finance leaders in Bangalore. Friday, 11 December, from 7:30 PM.">
+<title>You are invited · Finance After Hours</title>
+<meta property="og:title" content="You are invited to Finance After Hours">
+<meta property="og:description" content="A fine dining evening for finance leaders in Bengaluru. Friday, 11 December, from 7:30 PM.">
 <link rel="icon" href="assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@300;400;500;600&display=swap">
 <link rel="stylesheet" href="assets/style.css">
 </head>
-<body class="dark" style="min-height:100vh">
-<div class="wrap topbar">
-  <a class="brand" href="index.html"><img src="assets/volopay-logo-white.png" alt="Volopay"><span>· Wine &amp; Dine</span></a>
-</div>
+<body class="stars" style="min-height:100vh">
+<header class="site-head"><div class="wrap topbar">
+  <a class="brand" href="index.html"><img src="assets/volopay-logo-white.png" alt="Volopay"><span>Finance After Hours</span></a>
+</div></header>
 
 <main class="wrap">
   <p class="loading" id="loading" style="color:#C9D1DE;padding:40px 0">Loading your invitation...</p>
@@ -23,7 +23,7 @@
   <div class="invite-hero" id="content" hidden>
     <div>
       <div class="eyebrow">Connected by Volopay</div>
-      <h1 class="display" id="headline" style="font-size:clamp(36px,5vw,64px)">You are invited to Volopay Wine &amp; Dine.</h1>
+      <h1 class="display" id="headline" style="font-size:clamp(36px,5vw,64px)">You are invited to Finance After Hours.</h1>
       <figure class="quote" id="quote" hidden>
         <div class="avatar" aria-hidden="true" id="avatar"></div>
         <div>
@@ -31,23 +31,24 @@
           <figcaption id="caption"></figcaption>
         </div>
       </figure>
-      <p class="lead" id="intro">A fine dining evening for CFOs and finance leaders in Bangalore, hosted by Volopay. Fifty seats, good food and wine, and a table of peers.</p>
+      <p class="lead" id="intro">A private, invite-only evening for the CFOs, VPs and heads of finance of Bengaluru, presented by Volopay. A small table, good food, a few considered pours, and a candid conversation.</p>
       <div class="alert ok" id="already" hidden>You are already registered. Check your inbox for our confirmation email.</div>
       <div class="actions" id="actions">
-        <a class="btn" id="register-link" href="register.html">Register here</a>
+        <a class="btn" id="register-link" href="index.html#rsvp">RSVP <span aria-hidden="true">&rarr;</span></a>
         <button class="linkbtn" type="button" id="decline-btn" hidden>I can't make it</button>
-        <a class="linkbtn" href="index.html">See the evening</a>
+        <a class="linkbtn" href="index.html#evening">See the evening</a>
       </div>
       <div class="alert ok" id="declined" hidden>Thank you for letting us know. We hope to see you at a future Volopay evening.</div>
     </div>
 
     <aside>
-      <h2 class="h3" style="font-size:28px">The details</h2>
+      <div class="eyebrow">The details</div>
       <div class="summary" style="border:0;padding:0;background:none">
         <div><span>Date</span><span>Fri, 11 Dec 2026</span></div>
         <div><span>Time</span><span>From 7:30 PM</span></div>
-        <div><span>Venue</span><span>Bangalore, venue TBC</span></div>
-        <div><span>Cost</span><span>Hosted by Volopay</span></div>
+        <div><span>Venue</span><span>Whitefield, Bengaluru</span></div>
+        <div><span>Dress</span><span>Smart casual</span></div>
+        <div><span>Host</span><span>Volopay</span></div>
       </div>
       <p class="muted">This invitation is personal to you. Seats are confirmed by email after you register.</p>
     </aside>
@@ -68,7 +69,7 @@
   var first = WD.first(inv.inviteeName);
   var inviter = inv.inviterName || 'A Volopay guest';
   document.getElementById('headline').textContent = (first ? 'Hi ' + first + ', you' : 'You') + ' have been invited by ' + inviter + '.';
-  document.title = inviter + ' invited you · Volopay Wine & Dine';
+  document.title = inviter + ' invited you · Finance After Hours';
   var role = [inv.inviterTitle, inv.inviterCompany].filter(Boolean).join(' at ');
   if (inv.note) {
     document.getElementById('quote').hidden = false;
@@ -76,8 +77,8 @@
     document.getElementById('note').textContent = '"' + inv.note + '"';
     document.getElementById('caption').textContent = inviter + (role ? ', ' + role : '');
   }
-  document.getElementById('intro').textContent = WD.first(inviter) + ' would like you to join Volopay Wine & Dine, a fine dining evening for CFOs and finance leaders in Bangalore. Fifty seats, good food and wine, and a table of peers.';
-  document.getElementById('register-link').href = 'register.html?i=' + encodeURIComponent(code);
+  document.getElementById('intro').textContent = WD.first(inviter) + ' would like you to join Finance After Hours, a private, invite-only evening for the CFOs, VPs and heads of finance of Bengaluru. A small table, good food, a few considered pours, and a candid conversation.';
+  document.getElementById('register-link').href = 'index.html?i=' + encodeURIComponent(code) + '#rsvp';
 
   if (inv.status === 'Registered') {
     document.getElementById('already').hidden = false;

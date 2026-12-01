@@ -1,5 +1,5 @@
 /**
- * Volopay Wine & Dine: registration backend.
+ * Finance After Hours (Volopay): registration backend.
  * Lives inside the Google Sheet "Volopay Wine & Dine 2026: Registrations".
  * Deploy as a web app (Execute as: Me, Who has access: Anyone).
  * After pasting, run setup() once from the editor.
@@ -180,6 +180,7 @@ function doPost(e) {
 
 function register_(b) {
   var s = settings_();
+  if (b.rsvp === 'decline') return decline_(b, s);
   if (s['Registrations open'] !== true) return { ok: false, error: 'closed' };
 
   var required = ['name', 'email', 'phone', 'company', 'title', 'food', 'drinks'];
@@ -232,6 +233,40 @@ function register_(b) {
 
   sendTemplate_('registered', { 'Guest ID': id, 'Full name': b.name, 'Work email': b.email, 'Guest link code': code }, s);
   return { ok: true, code: code, firstName: firstName_(b.name) };
+}
+
+function decline_(b, s) {
+  var required = ['name', 'email', 'company', 'title'];
+  for (var i = 0; i < required.length; i++) {
+    if (!String(b[required[i]] || '').trim()) return { ok: false, error: 'missing', field: required[i] };
+  }
+  if (!validEmail_(b.email)) return { ok: false, error: 'bad_email' };
+  if (b.privacy !== true) return { ok: false, error: 'privacy' };
+  var gsh = sheet_(TAB.guests);
+  if (findBy_(gsh, 'Work email', b.email)) return { ok: false, error: 'duplicate' };
+  var ish = sheet_(TAB.invites);
+  var inv = b.inviteCode ? findBy_(ish, 'Invite link code', b.inviteCode) : null;
+  var id = nextId_(gsh, 'Guest ID', 'G');
+  appendObj_(gsh, {
+    'Guest ID': id,
+    'Registered at': now_(),
+    'Full name': safe_(b.name),
+    'Work email': safe_(b.email).toLowerCase(),
+    'Company': safe_(b.company),
+    'Job title': safe_(b.title),
+    'Invited by': inv ? inv['Inviter name'] : '',
+    'Invite ID': inv ? inv['Invite ID'] : '',
+    'Source': safe_(b.source),
+    'Show on guest list': 'No',
+    'Email updates': 'No',
+    'Privacy consent': 'Yes',
+    'Status': 'Not attending',
+    'Invites left': 0,
+    'Guest link code': code_(12)
+  });
+  if (inv && inv['Status'] === 'Sent') setCell_(ish, inv._row, 'Status', 'Declined');
+  sendTemplate_('regret', { 'Guest ID': id, 'Full name': b.name, 'Work email': b.email, 'Guest link code': '' }, s);
+  return { ok: true, declined: true };
 }
 
 function invite_(b) {
@@ -295,7 +330,7 @@ function admin_(b) {
   var s = settings_();
 
   if (b.op === 'setStatus') {
-    var allowed = ['Pending', 'Approved', 'Waitlist', 'Declined'];
+    var allowed = ['Pending', 'Approved', 'Waitlist', 'Declined', 'Not attending'];
     if (allowed.indexOf(b.status) < 0) return { ok: false, error: 'bad_status' };
     var g = findBy_(gsh, 'Guest ID', b.guestId);
     if (!g) return { ok: false, error: 'not_found' };
@@ -438,17 +473,19 @@ function sendTestEmailsToMe() {
 /* --------------------------------------------------------- templates */
 
 function button_(href, label, secondary) {
-  var bg = secondary ? '#FFFFFF' : '#4B4EFC';
-  var fg = secondary ? '#14152B' : '#FFFFFF';
-  var border = secondary ? '1px solid #CDCDD9' : '1px solid #4B4EFC';
+  var bg = secondary ? '#FFFFFF' : '#C9A96E';
+  var fg = secondary ? '#14130F' : '#17130C';
+  var border = secondary ? '1px solid #D8CFC0' : '1px solid #C9A96E';
   return '<a href="' + esc_(href) + '" style="display:inline-block;padding:12px 24px;margin:4px 8px 4px 0;border-radius:999px;' +
     'background:' + bg + ';color:' + fg + ';border:' + border + ';text-decoration:none;font-weight:600">' + esc_(label) + '</a>';
 }
 
 function wrap_(inner, s) {
-  return '<div style="background:#F7F7FB;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#14152B">' +
-    '<div style="max-width:560px;margin:0 auto;background:#FFFFFF;border:1px solid #E4E4EE;border-radius:14px;overflow:hidden">' +
-    '<div style="background:#14152B;color:#FFFFFF;padding:18px 24px;font-size:16px;font-weight:bold">' + esc_(s['Event name'] || 'Volopay Wine & Dine') + '</div>' +
+  return '<div style="background:#F4F1EA;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#14152B">' +
+    '<div style="max-width:560px;margin:0 auto;background:#FFFFFF;border:1px solid #E6E0D4;border-radius:4px;overflow:hidden">' +
+    '<div style="background:#0B0C10;padding:22px 24px;border-bottom:2px solid #C9A96E">' +
+    '<div style="color:#C9A96E;font-size:11px;letter-spacing:4px;text-transform:uppercase">Presented by Volopay</div>' +
+    '<div style="color:#F3EEE4;font-family:Georgia,serif;font-size:24px;margin-top:6px">' + esc_(s['Event name'] || 'Finance After Hours') + '</div></div>' +
     '<div style="padding:24px;font-size:15px;line-height:1.6">' + inner + '</div></div></div>';
 }
 
@@ -470,30 +507,30 @@ function buildTemplate_(type, g, s) {
   var map = s['Map link'] ? '<a href="' + esc_(s['Map link']) + '">Open in Google Maps</a>' : '';
   var venue = [esc_(s['Venue name']), esc_(s['Venue address'])].filter(String).join(', ');
   var date = esc_(s['Event date']);
-  var city = esc_(s['City'] || 'Bangalore');
-  var ev = esc_(s['Event name'] || 'Volopay Wine & Dine');
+  var city = esc_(s['City'] || 'Bengaluru');
+  var ev = esc_(s['Event name'] || 'Finance After Hours');
   var subject, html;
 
   switch (type) {
     case 'registered':
-      subject = "We've received your registration for " + (s['Event name'] || 'Volopay Wine & Dine');
+      subject = "We've received your registration for " + (s['Event name'] || 'Finance After Hours');
       html = '<p>Hi ' + first + ',</p><p>Thank you for registering for ' + ev + ' on ' + date + ', from 7:30 PM in ' + city + '.</p>' +
         '<p>Seats are limited to ' + esc_(s['Seat limit'] || 50) + ', so our team reviews every registration. We\'ll email you as soon as your seat is confirmed.</p>';
       break;
 
     case 'approved':
-      subject = 'Your seat is confirmed: ' + (s['Event name'] || 'Volopay Wine & Dine') + ', ' + shortDate_(s);
+      subject = 'Your seat is confirmed: ' + (s['Event name'] || 'Finance After Hours') + ', ' + shortDate_(s);
       html = '<p>Hi ' + first + ',</p><p>Your seat at ' + ev + ' is confirmed.</p>' +
-        details_([['Date', date], ['Time', 'From 7:30 PM'], ['Venue', venue || city + '. We\'ll send the full address closer to the date.']]) +
+        details_([['Date', date], ['Time', '7:30 PM onwards'], ['Venue', venue || 'Whitefield, ' + city + '. We\'ll send the full address closer to the date.'], ['Dress', 'Smart casual']]) +
         '<p>A calendar invite is attached so the evening is in your diary.</p>' +
         '<p>Know a finance leader who should be there? You can invite up to ' + esc_(s['Invites per guest'] || 2) + ' peers.</p>' +
         button_(guestLink, 'Invite a peer');
       break;
 
     case 'venue':
-      subject = 'Venue details for ' + (s['Event name'] || 'Volopay Wine & Dine') + ' on Friday';
+      subject = 'Venue details for ' + (s['Event name'] || 'Finance After Hours') + ' on Friday';
       html = '<p>Hi ' + first + ',</p><p>Here are the details for Friday evening.</p>' +
-        details_([['Venue', venue], ['Map', map], ['Parking', esc_(s['Parking notes'])], ['Arrival', 'From 7:30 PM, with the conversation starting at 8:15 PM']]);
+        details_([['Venue', venue], ['Map', map], ['Parking', esc_(s['Parking notes'])], ['Arrival', '7:30 PM, a short toast at 8:00 PM, dinner at 8:30 PM'], ['Dress', 'Smart casual']]);
       break;
 
     case 'reconfirm':
@@ -509,6 +546,12 @@ function buildTemplate_(type, g, s) {
       var contact = s['Contact name'] && s['Contact phone'] ? '<p>If you need help finding us, call ' + esc_(s['Contact name']) + ' on ' + esc_(s['Contact phone']) + '.</p>' : '';
       html = '<p>Hi ' + first + ',</p><p>A quick reminder that ' + ev + ' is tonight.</p>' +
         details_([['Venue', venue], ['Map', map], ['Time', 'From 7:30 PM']]) + contact;
+      break;
+
+    case 'regret':
+      subject = 'Thank you for letting us know';
+      html = '<p>Hi ' + first + ',</p><p>Thank you for replying to our invitation to ' + ev + '. We\'re sorry you can\'t make it this time.</p>' +
+        '<p>We\'ll keep you in mind for the next Volopay evening.</p>';
       break;
 
     case 'thanks':
@@ -538,10 +581,10 @@ function sendInvite_(inv, s) {
   var note = inv['Note'] ? '<blockquote style="margin:12px 0;padding:12px 16px;background:#F7F7FB;border-radius:10px;font-style:italic">"' + esc_(inv['Note']) + '"</blockquote>' : '';
   var html = '<p>Hi ' + esc_(firstName_(inv['Invitee name'])) + ',</p>' +
     '<p>You have been invited by ' + who + ', connected by Volopay, to ' + esc_(s['Event name']) +
-    ', a fine dining evening for finance leaders in ' + esc_(s['City'] || 'Bangalore') + '.</p>' + note +
-    '<p>' + esc_(s['Event date']) + ', from 7:30 PM, ' + esc_(s['City'] || 'Bangalore') + '.</p>' +
-    button_(site + '/invite.html?i=' + encodeURIComponent(inv['Invite link code']), 'Register here');
-  var subject = inv['Inviter name'] + ' invited you to ' + (s['Event name'] || 'Volopay Wine & Dine') + ', ' + (s['City'] || 'Bangalore');
+    ', a private, invite only evening for the CFOs, VPs and heads of finance of ' + esc_(s['City'] || 'Bengaluru') + '.</p>' + note +
+    '<p>' + esc_(s['Event date']) + ', 7:30 PM onwards, Whitefield, ' + esc_(s['City'] || 'Bengaluru') + '. Dress: smart casual.</p>' +
+    button_(site + '/invite.html?i=' + encodeURIComponent(inv['Invite link code']), 'View your invitation');
+  var subject = inv['Inviter name'] + ' invited you to ' + (s['Event name'] || 'Finance After Hours') + ', ' + (s['City'] || 'Bengaluru');
   return send_(inv['Invitee email'], subject, wrap_(html + signoff_(s), s), inv['Invite ID'], 'invite', s);
 }
 
@@ -549,22 +592,22 @@ function calendarInvite_(s) {
   var st = eventStart_(s);
   var en = String(s['End date and time']).split(/[-T:]/).map(Number);
   function stamp(p) { return p[0] + pad_(p[1]) + pad_(p[2]) + 'T' + pad_(p[3] || 0) + pad_(p[4] || 0) + '00'; }
-  var loc = [s['Venue name'], s['Venue address']].filter(String).join(', ') || (s['City'] || 'Bangalore');
+  var loc = [s['Venue name'], s['Venue address']].filter(String).join(', ') || (s['City'] || 'Bengaluru');
   var ics = [
-    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Volopay//Wine and Dine//EN', 'METHOD:PUBLISH', 'CALSCALE:GREGORIAN',
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Volopay//Finance After Hours//EN', 'METHOD:PUBLISH', 'CALSCALE:GREGORIAN',
     'BEGIN:VTIMEZONE', 'TZID:Asia/Kolkata', 'BEGIN:STANDARD', 'DTSTART:19700101T000000', 'TZOFFSETFROM:+0530', 'TZOFFSETTO:+0530', 'TZNAME:IST', 'END:STANDARD', 'END:VTIMEZONE',
     'BEGIN:VEVENT',
-    'UID:volopay-wine-dine-' + st.y + pad_(st.m) + pad_(st.d) + '@volopay.co',
+    'UID:volopay-finance-after-hours-' + st.y + pad_(st.m) + pad_(st.d) + '@volopay.co',
     'DTSTAMP:' + Utilities.formatDate(new Date(), 'UTC', "yyyyMMdd'T'HHmmss'Z'"),
     'DTSTART;TZID=Asia/Kolkata:' + stamp([st.y, st.m, st.d, st.hh, st.mm]),
     'DTEND;TZID=Asia/Kolkata:' + stamp(en),
-    'SUMMARY:' + icsText_(s['Event name'] || 'Volopay Wine & Dine'),
+    'SUMMARY:' + icsText_(s['Event name'] || 'Finance After Hours'),
     'LOCATION:' + icsText_(loc),
-    'DESCRIPTION:' + icsText_('A fine dining evening for finance leaders, hosted by Volopay.'),
+    'DESCRIPTION:' + icsText_('A private evening for finance leaders, presented by Volopay. Dress: smart casual.'),
     'BEGIN:VALARM', 'TRIGGER:-PT3H', 'ACTION:DISPLAY', 'DESCRIPTION:Reminder', 'END:VALARM',
     'END:VEVENT', 'END:VCALENDAR'
   ].join('\r\n');
-  return Utilities.newBlob(ics, 'text/calendar', 'volopay-wine-and-dine.ics');
+  return Utilities.newBlob(ics, 'text/calendar', 'finance-after-hours.ics');
 }
 
 function pad_(n) { return ('0' + n).slice(-2); }
