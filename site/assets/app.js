@@ -1,7 +1,7 @@
 /* Volopay Wine & Dine: shared site code. */
 
 // Paste the web app URL from Apps Script (Deploy > Manage deployments) here.
-var API_URL = 'https://script.google.com/macros/s/AKfycbyPSt-q3iJo6geWbyKz-W5xPZvZd9uFLsPF1kOxUTAD1xJE_zCWXILkUrFbUTXNgbwW/exec';
+var API_URL = 'https://script.google.com/macros/s/AKfycbxOMn88LdE8kns5Vcg5N2ELNQVpV67NAkYaqAx9MKymoISIP59pOW_h1zONGrg6kfsH/exec';
 
 var WD = (function () {
   var ERRORS = {
