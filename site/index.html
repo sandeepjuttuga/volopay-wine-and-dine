@@ -10,7 +10,7 @@
 <link rel="icon" href="assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@300;400;500;600&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=4">
+<link rel="stylesheet" href="assets/style.css?v=5">
 </head>
 <body>
 <header class="site-head">
@@ -149,7 +149,6 @@
                 <div class="pills">
                   <label class="pill"><input type="radio" name="food" value="Veg"><span>Vegetarian</span></label>
                   <label class="pill"><input type="radio" name="food" value="Non veg"><span>Non vegetarian</span></label>
-                  <label class="pill"><input type="radio" name="food" value="Jain"><span>Jain</span></label>
                 </div>
               </fieldset>
 
@@ -162,9 +161,6 @@
                 </div>
                 <p class="muted" style="margin-top:14px">Used only to plan the bar. Never shown to other guests.</p>
               </fieldset>
-
-              <label class="field" data-accept><span>Allergies or anything we should know (optional)</span>
-                <textarea name="notes" rows="3" maxlength="500" placeholder="For example, nut allergy"></textarea></label>
 
               <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
 
@@ -200,7 +196,7 @@
   </div>
 </footer>
 
-<script src="assets/app.js?v=4"></script>
+<script src="assets/app.js?v=5"></script>
 <script>
 (function () {
   // countdown to Friday 11 December 2026, 7:30 PM India time
@@ -292,7 +288,7 @@
       action: 'register', rsvp: accept ? 'accept' : 'decline',
       name: f.name.value.trim(), email: f.email.value.trim(), phone: accept ? f.phone.value.trim() : '',
       company: f.company.value.trim(), title: f.title.value.trim(), invitedBy: accept ? f.invitedBy.value.trim() : '',
-      food: accept ? f.food.value : '', drinks: accept ? f.drinks.value : '', notes: accept ? f.notes.value.trim() : '',
+      food: accept ? f.food.value : '', drinks: accept ? f.drinks.value : '', notes: '',
       showOnList: accept && f.showOnList.checked, updates: accept && f.updates.checked, privacy: f.privacy.checked,
       inviteCode: inviteCode, source: WD.source(), website: f.website.value
     });
