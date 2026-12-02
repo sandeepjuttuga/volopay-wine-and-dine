@@ -13,8 +13,9 @@ var WD = (function () {
     consent: 'Please confirm that we may use your name in the invite.',
     bad_choice: 'Please choose your food and drink preference.',
     no_invites_left: 'You have used all your invites.',
-    already_registered: 'This person is already registered for the evening.',
-    already_invited: 'This person has already been invited.',
+    cannot_invite: 'We cannot send an invite to this address.',
+    no_links: 'Please remove links or web addresses from the name and note.',
+    busy: 'We are receiving a lot of requests right now. Please try again in a few minutes.',
     not_found: 'We could not find this link. Please use the link from your email.',
     network: 'We could not reach the server. Please check your connection and try again.',
     server: 'Something went wrong on our side. Please try again in a minute.'

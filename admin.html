@@ -2,13 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'self'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Admin · Finance After Hours</title>
 <link rel="icon" href="assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600&display=swap">
-<link rel="stylesheet" href="assets/admin.css?v=10">
+<link rel="stylesheet" href="assets/admin.css?v=11">
 <style>
   .adm-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
   .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
@@ -119,39 +121,49 @@
 </main>
 <div class="toast" id="toast" role="status" hidden></div>
 
-<script src="assets/app.js?v=10"></script>
+<script>if (window.top !== window.self) { document.documentElement.style.display = 'none'; window.top.location = window.self.location.href; }</script>
+<script src="assets/app.js?v=11"></script>
 <script>
 (function () {
-  var KEY = 'wd_admin_pw';
+  var KEY = 'wd_admin_session';
   var state = { guests: [], invites: [], settings: {}, filter: 'Pending', q: '' };
   var $ = function (id) { return document.getElementById(id); };
-  var ADMIN_ERRORS = { bad_password: 'That password is not right.', locked: 'Too many attempts. Try again in 10 minutes.',
-    not_set: 'Admin access is not set up yet. Add an Admin password (at least 8 characters) in the Settings tab of the Google Sheet.',
+  var ADMIN_ERRORS = { bad_password: 'That password is not right.', locked: 'Too many attempts. Try again in 15 minutes.',
+    not_set: 'Admin access is not set up yet. Add an Admin password of at least 12 characters in the Settings tab of the Google Sheet.',
+    session: 'Your session has ended. Please sign in again.',
     email_failed: 'Status saved, but the confirmation email failed. Check the Email log tab.' };
   function errText(res) { return (res && ADMIN_ERRORS[res.error]) || WD.message(res); }
-  function pw() { try { return sessionStorage.getItem(KEY) || ''; } catch (e) { return ''; } }
+  function tok() { try { return sessionStorage.getItem(KEY) || ''; } catch (e) { return ''; } }
   function toast(t) { var el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { el.hidden = true; }, 3200); }
-  function call(op, extra) { return WD.post(Object.assign({ action: 'admin', op: op, password: pw() }, extra || {})); }
+  function call(op, extra) { return WD.post(Object.assign({ action: 'admin', op: op, token: tok() }, extra || {})); }
 
-  function signOut() { try { sessionStorage.removeItem(KEY); } catch (e) {} $('app').hidden = true; $('login').hidden = false; $('logout').hidden = true; }
-  $('logout').addEventListener('click', signOut);
+  function signOut(server) {
+    if (server && tok()) call('logout');
+    try { sessionStorage.removeItem(KEY); } catch (e) {}
+    state.guests = []; state.invites = []; $('list').textContent = '';
+    $('app').hidden = true; $('login').hidden = false; $('logout').hidden = true;
+  }
+  $('logout').addEventListener('click', function () { signOut(true); });
 
   $('login').addEventListener('submit', async function (ev) {
     ev.preventDefault();
-    var p = this.elements.password.value;
-    if (!p) return;
-    try { sessionStorage.setItem(KEY, p); } catch (e) {}
+    var input = this.elements.password;
+    if (!input.value) return;
     $('login-btn').disabled = true; $('login-btn').textContent = 'Signing in...';
-    var ok = await load();
+    var res = await WD.post({ action: 'admin', op: 'login', password: input.value });
+    input.value = '';
     $('login-btn').disabled = false; $('login-btn').textContent = 'Sign in';
-    if (!ok) { try { sessionStorage.removeItem(KEY); } catch (e) {} }
+    if (!res || !res.ok || !res.token) { WD.show($('login-msg'), errText(res)); return; }
+    try { sessionStorage.setItem(KEY, res.token); } catch (e) {}
+    load();
   });
 
   async function load() {
     var res = await call('list');
     if (!res || !res.ok) {
-      if (!$('app').hidden) { toast(errText(res)); if (res && /password|locked|not_set/.test(res.error)) signOut(); return false; }
-      WD.show($('login-msg'), errText(res)); return false;
+      if (res && res.error === 'session') { signOut(false); WD.show($('login-msg'), errText(res)); return false; }
+      if (!$('app').hidden) toast(errText(res)); else WD.show($('login-msg'), errText(res));
+      return false;
     }
     state.guests = res.guests; state.invites = res.invites; state.settings = res.settings;
     $('login').hidden = true; $('app').hidden = false; $('logout').hidden = false; $('login-msg').hidden = true;
@@ -257,7 +269,7 @@
           x.status = a[0];
           if (r.emailed) x.confirmed = 'just now';
           toast(x.name + ': ' + a[0] + (r.emailed ? '. Confirmation email sent.' : ''));
-        } else toast(errText(r));
+        } else { toast(errText(r)); if (r && r.error === 'session') signOut(false); }
         render();
       });
       acts.appendChild(b);
@@ -279,7 +291,7 @@
     a.download = 'wine-and-dine-guests.csv'; document.body.appendChild(a); a.click(); a.remove();
   });
 
-  if (pw()) load(); else $('login').elements.password.focus();
+  if (tok()) load(); else $('login').elements.password.focus();
 })();
 </script>
 </body>
