@@ -206,3 +206,15 @@ footer.site-foot { border-top: 1px solid var(--line-soft); }
 footer.site-foot .wrap { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: center; padding-top: 40px; padding-bottom: 40px; font-size: 13px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
 footer.site-foot a { color: var(--ink-2); text-decoration: none; }
 footer.site-foot a:hover { color: var(--gold-hi); }
+
+/* menu */
+.menu-grid { margin: 64px auto 0; max-width: 1100px; columns: 3 300px; column-gap: 64px; text-align: left; }
+.mgroup { break-inside: avoid; padding: 0 0 40px; }
+.mgroup h3 { font-family: var(--serif); font-style: italic; font-size: 26px; color: var(--gold); padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--line-soft); }
+.mgroup ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.mgroup li { display: flex; align-items: center; gap: 12px; font-size: 16px; color: var(--ink-2); }
+.vn { display: inline-block; flex: 0 0 12px; width: 12px; height: 12px; border: 1px solid; position: relative; vertical-align: -1px; }
+.vn::after { content: ""; position: absolute; inset: 2px; border-radius: 50%; }
+.vn.v { border-color: #4CAF6A; } .vn.v::after { background: #4CAF6A; }
+.vn.n { border-color: #C0563F; } .vn.n::after { background: #C0563F; }
+.vn.none { border-color: transparent; }
