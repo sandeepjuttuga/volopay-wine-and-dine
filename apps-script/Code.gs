@@ -79,8 +79,28 @@ function nextId_(sh, header, prefix) {
 
 /** Stops text that starts with = + - @ from being read as a formula. */
 function safe_(v) {
-  v = String(v == null ? '' : v).trim().slice(0, 500);
+  v = String(v == null ? '' : v).replace(/[\u0000-\u001F\u007F]+/g, ' ').trim().slice(0, 500);
   return /^[=+\-@]/.test(v) ? "'" + v : v;
+}
+
+/** Counts events in a time window; returns false once the limit is reached. */
+function throttle_(key, limit, seconds) {
+  var cache = CacheService.getScriptCache();
+  var n = Number(cache.get('t_' + key) || 0);
+  if (n >= limit) return false;
+  cache.put('t_' + key, String(n + 1), seconds);
+  return true;
+}
+
+function sameText_(a, b) {
+  a = String(a); b = String(b);
+  var diff = a.length ^ b.length;
+  for (var i = 0; i < Math.max(a.length, b.length); i++) diff |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
+  return diff === 0;
+}
+
+function token_() {
+  return Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '');
 }
 
 function esc_(v) {
@@ -144,7 +164,7 @@ function doGet(e) {
         var ish = sheet_(TAB.invites);
         var di = findBy_(ish, 'Invite link code', p.code);
         if (!di) return json_({ ok: false, error: 'not_found' });
-        if (di['Status'] === 'Sent') setCell_(ish, di._row, 'Status', 'Declined');
+        if (di['Status'] === 'Sent' || di['Status'] === 'Queued') setCell_(ish, di._row, 'Status', 'Declined');
         return json_({ ok: true });
       }
 
@@ -183,6 +203,7 @@ function doPost(e) {
 
 function register_(b) {
   var s = settings_();
+  if (!throttle_('reg_global', 40, 600)) return { ok: false, error: 'busy' };
   if (b.rsvp === 'decline') return decline_(b, s);
   if (s['Registrations open'] !== true) return { ok: false, error: 'closed' };
 
@@ -267,7 +288,7 @@ function decline_(b, s) {
     'Invites left': 0,
     'Guest link code': code_(12)
   });
-  if (inv && inv['Status'] === 'Sent') setCell_(ish, inv._row, 'Status', 'Declined');
+  if (inv && (inv['Status'] === 'Sent' || inv['Status'] === 'Queued')) setCell_(ish, inv._row, 'Status', 'Declined');
   sendTemplate_('regret', { 'Guest ID': id, 'Full name': b.name, 'Work email': b.email, 'Guest link code': '' }, s);
   return { ok: true, declined: true };
 }
@@ -282,10 +303,12 @@ function invite_(b) {
   if (!String(b.name || '').trim()) return { ok: false, error: 'missing', field: 'name' };
   if (!validEmail_(b.email)) return { ok: false, error: 'bad_email' };
   if (b.consent !== true) return { ok: false, error: 'consent' };
+  if (!throttle_('inv_' + g['Guest ID'], 8, 3600)) return { ok: false, error: 'busy' };
+  if (/(https?:\/\/|www\.|\.(com|in|co|net|org|io|xyz|link|ly)\b)/i.test(String(b.note || '') + ' ' + String(b.name || ''))) return { ok: false, error: 'no_links' };
 
   var ish = sheet_(TAB.invites);
-  if (findBy_(gsh, 'Work email', b.email)) return { ok: false, error: 'already_registered' };
-  if (findBy_(ish, 'Invitee email', b.email)) return { ok: false, error: 'already_invited' };
+  if (findBy_(gsh, 'Work email', b.email) || findBy_(ish, 'Invitee email', b.email)) return { ok: false, error: 'cannot_invite' };
+  var approved = g['Status'] === 'Approved';
 
   var id = nextId_(ish, 'Invite ID', 'I');
   var code = code_(12);
@@ -302,33 +325,40 @@ function invite_(b) {
     'Invitee title': safe_(b.title),
     'Note': safe_(String(b.note || '').slice(0, 280)),
     'Invite link code': code,
-    'Status': 'Sent'
+    'Status': approved ? 'Sent' : 'Queued'
   };
   appendObj_(ish, inv);
   setCell_(gsh, g._row, 'Invites left', left - 1);
 
-  sendInvite_(inv, s);
-  return { ok: true, invitesLeft: left - 1 };
+  if (approved) sendInvite_(inv, s);
+  return { ok: true, invitesLeft: left - 1, queued: !approved };
 }
 
 /* --------------------------------------------------------------- admin */
 
-function adminAuth_(password) {
+function adminLogin_(password) {
   var cache = CacheService.getScriptCache();
   var fails = Number(cache.get('admin_fails') || 0);
-  if (fails >= 10) return 'locked';
+  if (fails >= 10) return { ok: false, error: 'locked' };
   var real = String(settings_()['Admin password'] || '');
-  if (real.length < 8) return 'not_set';
-  if (String(password || '') !== real) {
-    cache.put('admin_fails', String(fails + 1), 600);
-    return 'bad_password';
+  if (real.length < 12) return { ok: false, error: 'not_set' };
+  if (!sameText_(String(password || ''), real)) {
+    cache.put('admin_fails', String(fails + 1), 900);
+    return { ok: false, error: 'bad_password' };
   }
-  return '';
+  var t = token_();
+  cache.put('adm_' + t, '1', 21600); // signed in for 6 hours
+  return { ok: true, token: t };
+}
+
+function adminSession_(token) {
+  return !!token && /^[a-f0-9]{64}$/.test(String(token)) && CacheService.getScriptCache().get('adm_' + token) === '1';
 }
 
 function admin_(b) {
-  var authErr = adminAuth_(b.password);
-  if (authErr) return { ok: false, error: authErr };
+  if (b.op === 'login') return adminLogin_(b.password);
+  if (b.op === 'logout') { if (adminSession_(b.token)) CacheService.getScriptCache().remove('adm_' + b.token); return { ok: true }; }
+  if (!adminSession_(b.token)) return { ok: false, error: 'session' };
   var gsh = sheet_(TAB.guests);
   var s = settings_();
 
@@ -344,6 +374,7 @@ function admin_(b) {
       if (sendTemplate_('approved', g, s, [calendarInvite_(s)])) { setCell_(gsh, g._row, 'Confirmation sent', now_()); emailed = true; }
       else return { ok: false, error: 'email_failed' };
     }
+    if (b.status === 'Approved') sendQueuedInvites_(g['Guest ID'], s);
     return { ok: true, emailed: emailed };
   }
 
@@ -374,6 +405,16 @@ function admin_(b) {
 
 /* --------------------------------------------------------- approvals */
 
+/** Sends invites a guest made before their seat was confirmed. */
+function sendQueuedInvites_(guestId, s) {
+  var ish = sheet_(TAB.invites);
+  rows_(ish).forEach(function (r) {
+    if (r['Inviter guest ID'] === guestId && r['Status'] === 'Queued') {
+      if (sendInvite_(r, s)) { setCell_(ish, r._row, 'Status', 'Sent'); setCell_(ish, r._row, 'Sent at', now_()); }
+    }
+  });
+}
+
 function onStatusEdit(e) {
   if (!e || !e.range) return;
   var sh = e.range.getSheet();
@@ -392,6 +433,7 @@ function onStatusEdit(e) {
     if (g['Status'] === 'Approved' && !g['Confirmation sent']) {
       var ok = sendTemplate_('approved', g, s, [calendarInvite_(s)]);
       if (ok) setCell_(sh, r, 'Confirmation sent', now_());
+      sendQueuedInvites_(g['Guest ID'], s);
     }
   }
 }
@@ -637,7 +679,7 @@ function send_(to, subject, html, id, type, s, attachments) {
     if (s['Reply to email']) opts.replyTo = String(s['Reply to email']);
     if (attachments && attachments.length) opts.attachments = attachments;
     var plain = html.replace(/<br\s*\/?>/g, '\n').replace(/<\/p>/g, '\n\n').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&');
-    GmailApp.sendEmail(String(to).trim(), subject, plain, opts);
+    MailApp.sendEmail(String(to).trim(), subject, plain, opts);
     logEmail_(to, id, type, subject, 'Sent');
     return true;
   } catch (err) {

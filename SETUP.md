@@ -73,3 +73,12 @@ Scheduled emails run on their own, to Approved guests who have not said they can
 | 12 Dec | Thank you and feedback | 11 AM |
 
 The venue and day of emails are skipped, and logged in the Email log tab, if Venue name is empty in Settings.
+
+## Security notes
+
+- The admin password lives in Settings!B21 and must be at least 12 characters. Use a long passphrase, not the company name.
+- Admin sign in gives a 6 hour session token; the password is never stored in the browser.
+- Invites from guests whose seat is not yet confirmed are held as "Queued" and sent automatically when the guest is approved.
+- Registrations are limited to 40 every 10 minutes, and each guest can try 8 invites an hour, to stop the form being used to send mass email.
+- Emails are sent with MailApp, which only needs permission to send email (not read your inbox).
+- When the script changes, publish with Deploy > Manage deployments > edit > New version, and archive every older deployment.
