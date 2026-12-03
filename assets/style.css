@@ -236,3 +236,13 @@ div.field { display: flex; flex-direction: column; gap: 10px; font-size: 12px; l
 .phone-row { display: grid; grid-template-columns: minmax(120px, 190px) 1fr; gap: 16px; }
 .phone-row select { font-size: 17px; }
 @media (max-width: 480px) { .phone-row { grid-template-columns: 128px 1fr; gap: 12px; } .phone-row select { font-size: 15px; } }
+
+/* event details card on the confirmation page */
+.event-card { border: 1px solid var(--line); background: rgba(201,169,110,.04); padding: 32px 36px; display: flex; flex-direction: column; gap: 22px; }
+.event-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+.event-grid div { display: flex; flex-direction: column; gap: 8px; }
+.event-grid small { font-size: 12px; letter-spacing: .26em; text-transform: uppercase; color: var(--gold); font-weight: 500; }
+.event-grid strong { font-family: var(--serif); font-weight: 400; font-size: 22px; line-height: 1.3; color: var(--ink); }
+.event-grid a { font-size: 14px; }
+@media (max-width: 860px) { .event-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 520px) { .event-grid { grid-template-columns: 1fr; } .event-card { padding: 24px; } }
