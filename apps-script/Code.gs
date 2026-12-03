@@ -207,7 +207,8 @@ function register_(b) {
   if (b.rsvp === 'decline') return decline_(b, s);
   if (s['Registrations open'] !== true) return { ok: false, error: 'closed' };
 
-  var required = ['name', 'email', 'phone', 'company', 'title', 'food', 'drinks'];
+  var required = ['name', 'email', 'phone', 'company', 'title', 'food'];
+  if (!b.drinks) b.drinks = 'Non alcoholic';
   for (var i = 0; i < required.length; i++) {
     if (!String(b[required[i]] || '').trim()) return { ok: false, error: 'missing', field: required[i] };
   }

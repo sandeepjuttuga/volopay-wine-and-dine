@@ -10,7 +10,7 @@
 <link rel="icon" href="assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600&display=swap">
-<link rel="stylesheet" href="assets/admin.css?v=11">
+<link rel="stylesheet" href="assets/admin.css?v=12">
 <style>
   .adm-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
   .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
@@ -99,8 +99,7 @@
 
     <div class="mini">
       <div class="tile"><small>Food (approved)</small><div class="row"><span>Veg</span><b id="f-veg">0</b></div><div class="row"><span>Non veg</span><b id="f-nonveg">0</b></div></div>
-      <div class="tile"><small>Drinks (approved)</small><div class="row"><span>Alcoholic</span><b id="d-alc">0</b></div><div class="row"><span>Non alcoholic</span><b id="d-non">0</b></div><div class="row"><span>Prefer not to say</span><b id="d-none">0</b></div></div>
-      <div class="tile"><small>Reconfirmation (approved)</small><div class="row"><span>Coming</span><b id="r-yes">0</b></div><div class="row"><span>Not coming</span><b id="r-no">0</b></div><div class="row"><span>No reply yet</span><b id="r-wait">0</b></div></div>
+            <div class="tile"><small>Reconfirmation (approved)</small><div class="row"><span>Coming</span><b id="r-yes">0</b></div><div class="row"><span>Not coming</span><b id="r-no">0</b></div><div class="row"><span>No reply yet</span><b id="r-wait">0</b></div></div>
       <div class="tile"><small>Invites</small><div class="row"><span>Sent</span><b id="i-sent">0</b></div><div class="row"><span>Registered</span><b id="i-reg">0</b></div><div class="row"><span>Declined</span><b id="i-dec">0</b></div></div>
     </div>
 
@@ -122,7 +121,7 @@
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script>if (window.top !== window.self) { document.documentElement.style.display = 'none'; window.top.location = window.self.location.href; }</script>
-<script src="assets/app.js?v=11"></script>
+<script src="assets/app.js?v=12"></script>
 <script>
 (function () {
   var KEY = 'wd_admin_session';
@@ -135,10 +134,12 @@
   function errText(res) { return (res && ADMIN_ERRORS[res.error]) || WD.message(res); }
   function tok() { try { return sessionStorage.getItem(KEY) || ''; } catch (e) { return ''; } }
   function toast(t) { var el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { el.hidden = true; }, 3200); }
-  function call(op, extra) { return WD.post(Object.assign({ action: 'admin', op: op, token: tok() }, extra || {})); }
+  var legacyPw = ''; // only used, in memory, if the backend predates sessions
+  function call(op, extra) { return WD.post(Object.assign({ action: 'admin', op: op, token: tok() }, legacyPw ? { password: legacyPw } : {}, extra || {})); }
 
   function signOut(server) {
     if (server && tok()) call('logout');
+    legacyPw = '';
     try { sessionStorage.removeItem(KEY); } catch (e) {}
     state.guests = []; state.invites = []; $('list').textContent = '';
     $('app').hidden = true; $('login').hidden = false; $('logout').hidden = true;
@@ -150,9 +151,11 @@
     var input = this.elements.password;
     if (!input.value) return;
     $('login-btn').disabled = true; $('login-btn').textContent = 'Signing in...';
-    var res = await WD.post({ action: 'admin', op: 'login', password: input.value });
+    var pwd = input.value;
+    var res = await WD.post({ action: 'admin', op: 'login', password: pwd });
     input.value = '';
     $('login-btn').disabled = false; $('login-btn').textContent = 'Sign in';
+    if (res && res.error === 'unknown_op') { legacyPw = pwd; load(); return; }
     if (!res || !res.ok || !res.token) { WD.show($('login-msg'), errText(res)); return; }
     try { sessionStorage.setItem(KEY, res.token); } catch (e) {}
     load();
@@ -186,9 +189,6 @@
     $('k-left').textContent = Math.max(0, (s.seatLimit || 50) - appr.length);
     $('f-veg').textContent = count(appr, function (x) { return x.food === 'Veg'; });
     $('f-nonveg').textContent = count(appr, function (x) { return x.food === 'Non veg'; });
-    $('d-alc').textContent = count(appr, function (x) { return x.drinks === 'Alcoholic'; });
-    $('d-non').textContent = count(appr, function (x) { return x.drinks === 'Non alcoholic'; });
-    $('d-none').textContent = count(appr, function (x) { return x.drinks === 'Prefer not to say'; });
     $('r-yes').textContent = count(appr, function (x) { return x.reconfirmed === 'Yes'; });
     $('r-no').textContent = count(g, function (x) { return x.reconfirmed === 'No'; });
     $('r-wait').textContent = count(appr, function (x) { return !x.reconfirmed; });
@@ -241,7 +241,7 @@
 
     var meta = el('div', 'meta');
     var line = function (label, val) { if (!val) return; var sp = el('span'); var b = el('b', null, label + ': '); sp.appendChild(b); sp.appendChild(document.createTextNode(val)); meta.appendChild(sp); };
-    line('Food', x.food); line('Drinks', x.drinks); line('Notes', x.notes);
+    line('Food', x.food); line('Notes', x.notes);
     line('Invited by', x.invitedBy); line('Source', x.source);
 
     var meta2 = el('div', 'meta');
