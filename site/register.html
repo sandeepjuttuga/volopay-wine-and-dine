@@ -10,7 +10,7 @@
 <link rel="icon" href="assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@300;400;500;600&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=13">
+<link rel="stylesheet" href="assets/style.css?v=14">
 </head>
 <body>
 <header class="site-head">
@@ -41,54 +41,11 @@
             <p class="lead" style="font-size:17px">Thank you for your interest. Every seat for this evening has been allocated.</p>
           </div>
 
-          <form class="plain" id="reg-form" novalidate>
-            <div class="choices" role="radiogroup" aria-label="Your reply">
-              <label class="choice"><input type="radio" name="rsvp" value="accept" required><span class="dot" aria-hidden="true"></span><span class="ico" aria-hidden="true">&#10022;</span><strong>Joyfully accepts</strong><span class="d">Count me in. Hold a seat at the table.</span></label>
-              <label class="choice"><input type="radio" name="rsvp" value="decline"><span class="dot" aria-hidden="true"></span><span class="ico" aria-hidden="true">&#9671;</span><strong>Regretfully declines</strong><span class="d">Can't make this one. Keep me in mind for the next.</span></label>
-            </div>
-
-            <div id="details" hidden style="display:flex;flex-direction:column;gap:36px">
-              <hr class="divider">
-              <fieldset>
-                <legend>Your details</legend>
-                <div class="fields">
-                  <label class="field"><span>Full name <span class="req" aria-hidden="true">*</span></span><input type="text" name="name" autocomplete="name" required maxlength="120"></label>
-                  <label class="field"><span>Work email <span class="req" aria-hidden="true">*</span></span><input type="email" name="email" autocomplete="email" required maxlength="160"></label>
-                  <label class="field" data-accept><span>Mobile <span class="req" aria-hidden="true">*</span></span><input type="tel" name="phone" autocomplete="tel" placeholder="+91 98765 43210" maxlength="20"></label>
-                  <label class="field"><span>Company <span class="req" aria-hidden="true">*</span></span><input type="text" name="company" autocomplete="organization" required maxlength="120"></label>
-                  <label class="field"><span>Job title <span class="req" aria-hidden="true">*</span></span><input type="text" name="title" autocomplete="organization-title" placeholder="CFO, VP Finance, Head of Finance" required maxlength="120"></label>
-                  <label class="field" id="invited-by-field" data-accept><span>Invited by (optional)</span><input type="text" name="invitedBy" placeholder="Who invited you" maxlength="120"></label>
-                </div>
-              </fieldset>
-
-              <fieldset data-accept>
-                <legend>Dining preference</legend>
-                <div class="pills">
-                  <label class="pill"><input type="radio" name="food" value="Veg"><span>Vegetarian</span></label>
-                  <label class="pill"><input type="radio" name="food" value="Non veg"><span>Non vegetarian</span></label>
-                </div>
-              </fieldset>
-
-
-              <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
-
-              <div class="checks">
-                <label class="check"><input type="checkbox" name="privacy"><span>I have read the <a href="privacy.html" target="_blank" rel="noopener">privacy notice</a> and agree to Volopay using my details for this event.</span></label>
-              </div>
-
-              <div class="alert err" id="form-msg" role="alert" hidden></div>
-
-              <div class="actions">
-                <button class="btn" type="submit" id="submit-btn">Reserve my seat <span aria-hidden="true">&rarr;</span></button>
-                <span class="muted" id="submit-note">Each seat is confirmed personally by the Volopay team.</span>
-              </div>
-            </div>
-          </form>
-
-          <div id="declined-done" hidden style="display:flex;flex-direction:column;gap:16px">
-            <h3 class="h3" id="declined-title">Thank you for letting us know.</h3>
-            <p class="lead" style="font-size:17px">We'll keep you in mind for the next Volopay evening.</p>
+          <div class="choices" id="choices" aria-label="Your reply">
+            <a class="choice" data-reply="accept" href="form.html?r=accept"><span class="dot" aria-hidden="true"></span><span class="ico" aria-hidden="true">&#10022;</span><strong>Joyfully accepts</strong><span class="d">Count me in. Hold a seat at the table.</span></a>
+            <a class="choice" data-reply="decline" href="form.html?r=decline"><span class="dot" aria-hidden="true"></span><span class="ico" aria-hidden="true">&#9671;</span><strong>Regretfully declines</strong><span class="d">Can't make this one. Keep me in mind for the next.</span></a>
           </div>
+
         </div>
       </div>
     </div>
@@ -102,97 +59,34 @@
   </div>
 </footer>
 
-<script src="assets/app.js?v=13"></script>
+<script src="assets/app.js?v=14"></script>
 <script>
 (function () {
-  var form = document.getElementById('reg-form');
-  var f = form.elements;
-  var msg = document.getElementById('form-msg');
-  var btn = document.getElementById('submit-btn');
-  var details = document.getElementById('details');
-  var inviteCode = WD.param('i') || '';
-  var invitedViaLink = false;
-
+  var q = new URLSearchParams(location.search);
+  WD.source();
+  document.querySelectorAll('#choices a[data-reply]').forEach(function (a) {
+    var p = new URLSearchParams(q); p.set('r', a.getAttribute('data-reply'));
+    a.href = 'form.html?' + p.toString();
+  });
   WD.get('status').then(function (res) {
     if (res && res.ok && res.open === false) {
-      form.hidden = true;
+      document.getElementById('choices').hidden = true;
       document.getElementById('closed-panel').hidden = false;
     }
   });
-
-  function mode() { return f.rsvp.value; }
-  function applyMode() {
-    var accept = mode() !== 'decline';
-    details.hidden = !mode();
-    document.querySelectorAll('[data-accept]').forEach(function (el) { el.hidden = !accept || (el.id === 'invited-by-field' && invitedViaLink); });
-    btn.innerHTML = accept ? 'Reserve my seat <span aria-hidden="true">&rarr;</span>' : 'Send my regrets';
-    document.getElementById('submit-note').textContent = accept ? 'Each seat is confirmed personally by the Volopay team.' : 'We will keep you in mind for the next evening.';
-    msg.hidden = true;
-  }
-  form.addEventListener('change', function (e) { if (e.target.name === 'rsvp') applyMode(); });
-
+  var inviteCode = WD.param('i');
   if (inviteCode) {
     WD.get('invite', { code: inviteCode }).then(function (inv) {
       if (!inv || !inv.ok) return;
-      if (!f.name.value) f.name.value = inv.inviteeName || '';
-      if (!f.email.value) f.email.value = inv.inviteeEmail || '';
-      if (!f.company.value) f.company.value = inv.inviteeCompany || '';
-      if (!f.title.value) f.title.value = inv.inviteeTitle || '';
       var who = inv.inviterName + (inv.inviterTitle || inv.inviterCompany ? ', ' + [inv.inviterTitle, inv.inviterCompany].filter(Boolean).join(' at ') : '');
       var banner = document.getElementById('invited-banner');
       banner.textContent = '';
-      banner.append('You were invited by ');
+      banner.append((inv.inviteeName ? WD.first(inv.inviteeName) + ', you' : 'You') + ' were invited by ');
       var b = document.createElement('strong'); b.textContent = who; b.style.fontWeight = '500'; b.style.color = 'var(--gold-hi)'; banner.append(b);
-      banner.append('. We have added this to your reply.');
+      banner.append('.');
       banner.hidden = false;
-      invitedViaLink = true;
-      applyMode();
     });
   }
-
-  function validPhone(p) {
-    var d = String(p).replace(/[^\d]/g, '');
-    if (d.length === 12 && d.indexOf('91') === 0) d = d.slice(2);
-    if (d.length === 11 && d.charAt(0) === '0') d = d.slice(1);
-    return /^[6-9]\d{9}$/.test(d) || (String(p).trim().charAt(0) === '+' && d.length >= 8 && d.length <= 15);
-  }
-
-  form.addEventListener('submit', async function (ev) {
-    ev.preventDefault();
-    msg.hidden = true;
-    var accept = mode() === 'accept';
-    if (!mode()) { WD.show(msg, 'Please choose whether you can join us.'); return; }
-    var req = accept ? ['name', 'email', 'phone', 'company', 'title'] : ['name', 'email', 'company', 'title'];
-    ['name', 'email', 'phone', 'company', 'title'].forEach(function (k) { f[k].removeAttribute('aria-invalid'); });
-    var missing = req.filter(function (k) { return !f[k].value.trim(); });
-    missing.forEach(function (k) { f[k].setAttribute('aria-invalid', 'true'); });
-    if (missing.length) { WD.show(msg, 'Please fill in all required fields.'); f[missing[0]].focus(); return; }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.value.trim())) { f.email.setAttribute('aria-invalid', 'true'); WD.show(msg, 'Please enter a valid email address.'); f.email.focus(); return; }
-    if (accept && !validPhone(f.phone.value)) { f.phone.setAttribute('aria-invalid', 'true'); WD.show(msg, 'Please enter a valid mobile number.'); f.phone.focus(); return; }
-    if (accept && !f.food.value) { WD.show(msg, 'Please choose your dining preference.'); return; }
-    if (!f.privacy.checked) { WD.show(msg, 'Please accept the privacy notice to continue.'); return; }
-
-    var label = btn.innerHTML;
-    btn.disabled = true; btn.textContent = accept ? 'Reserving...' : 'Sending...';
-    var res = await WD.post({
-      action: 'register', rsvp: accept ? 'accept' : 'decline',
-      name: f.name.value.trim(), email: f.email.value.trim(), phone: accept ? f.phone.value.trim() : '',
-      company: f.company.value.trim(), title: f.title.value.trim(), invitedBy: accept ? f.invitedBy.value.trim() : '',
-      food: accept ? f.food.value : '', drinks: accept ? 'Non alcoholic' : '', notes: '',
-      showOnList: false, updates: accept, privacy: f.privacy.checked,
-      inviteCode: inviteCode, source: WD.source(), website: f.website.value
-    });
-    if (res && res.ok && res.code) { location.href = 'confirmed.html?g=' + encodeURIComponent(res.code) + '&new=1'; return; }
-    if (res && res.ok && res.declined) {
-      form.hidden = true;
-      document.getElementById('invited-banner').hidden = true;
-      document.getElementById('declined-title').textContent = 'Thank you for letting us know, ' + WD.first(f.name.value) + '.';
-      document.getElementById('declined-done').hidden = false;
-      return;
-    }
-    btn.disabled = false; btn.innerHTML = label;
-    WD.show(msg, WD.message(res));
-  });
 })();
 </script>
 </body>
