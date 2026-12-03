@@ -12,7 +12,7 @@
 <link rel="icon" href="assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@300;400;500;600&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=12">
+<link rel="stylesheet" href="assets/style.css?v=13">
 </head>
 <body class="stars" style="min-height:100vh">
 <header class="site-head"><div class="wrap topbar">
@@ -36,7 +36,7 @@
       <p class="lead" id="intro">A private, invite-only evening for the CFOs, VPs and heads of finance of Bengaluru, presented by Volopay. A small table, good food and a candid conversation.</p>
       <div class="alert ok" id="already" hidden>You are already registered. Check your inbox for our confirmation email.</div>
       <div class="actions" id="actions">
-        <a class="btn" id="register-link" href="index.html#rsvp">RSVP <span aria-hidden="true">&rarr;</span></a>
+        <a class="btn" id="register-link" href="register.html">RSVP <span aria-hidden="true">&rarr;</span></a>
         <button class="linkbtn" type="button" id="decline-btn" hidden>I can't make it</button>
         <a class="linkbtn" href="index.html#evening">See the evening</a>
       </div>
@@ -57,7 +57,7 @@
   </div>
 </main>
 
-<script src="assets/app.js?v=12"></script>
+<script src="assets/app.js?v=13"></script>
 <script>
 (async function () {
   var code = WD.param('i');
@@ -80,7 +80,7 @@
     document.getElementById('caption').textContent = inviter + (role ? ', ' + role : '');
   }
   document.getElementById('intro').textContent = WD.first(inviter) + ' would like you to join Finance After Hours, a private, invite-only evening for the CFOs, VPs and heads of finance of Bengaluru. A small table, good food and a candid conversation.';
-  document.getElementById('register-link').href = 'index.html?i=' + encodeURIComponent(code) + '#rsvp';
+  document.getElementById('register-link').href = 'register.html?i=' + encodeURIComponent(code);
 
   if (inv.status === 'Registered') {
     document.getElementById('already').hidden = false;
