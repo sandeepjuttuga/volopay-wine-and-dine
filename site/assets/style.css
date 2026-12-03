@@ -225,3 +225,14 @@ a.choice:hover .dot { border-color: var(--gold); }
 .rsvp-inner.narrow { max-width: 720px; }
 .reply-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 18px 22px; border: 1px solid var(--line); background: rgba(201,169,110,.05); font-size: 16px; color: var(--ink-2); }
 .reply-row strong { color: var(--gold-hi); font-weight: 500; }
+
+/* selects and phone */
+select { width: 100%; min-height: 52px; padding: 0 34px 0 2px; background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23C9A96E' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 6px center; border: 0; border-bottom: 1px solid rgba(255,255,255,.25); border-radius: 0; color: var(--ink); font: 300 19px var(--sans); letter-spacing: 0; text-transform: none; -webkit-appearance: none; appearance: none; cursor: pointer; }
+select:focus { outline: none; border-bottom-color: var(--gold); }
+select:invalid { color: #6E6A63; }
+select option { background: #12141B; color: var(--ink); }
+select[aria-invalid=true] { border-bottom-color: var(--err); }
+div.field { display: flex; flex-direction: column; gap: 10px; font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.phone-row { display: grid; grid-template-columns: minmax(120px, 190px) 1fr; gap: 16px; }
+.phone-row select { font-size: 17px; }
+@media (max-width: 480px) { .phone-row { grid-template-columns: 128px 1fr; gap: 12px; } .phone-row select { font-size: 15px; } }

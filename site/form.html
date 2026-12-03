@@ -10,7 +10,7 @@
 <link rel="icon" href="assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@300;400;500;600&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=14">
+<link rel="stylesheet" href="assets/style.css?v=15">
 </head>
 <body>
 <header class="site-head">
@@ -53,9 +53,34 @@
                 <div class="fields">
                   <label class="field"><span>Full name <span class="req" aria-hidden="true">*</span></span><input type="text" name="name" autocomplete="name" required maxlength="120"></label>
                   <label class="field"><span>Work email <span class="req" aria-hidden="true">*</span></span><input type="email" name="email" autocomplete="email" required maxlength="160"></label>
-                  <label class="field" data-accept><span>Mobile <span class="req" aria-hidden="true">*</span></span><input type="tel" name="phone" autocomplete="tel" placeholder="+91 98765 43210" maxlength="20"></label>
+                  <div class="field" data-accept role="group" aria-labelledby="mobile-label"><span id="mobile-label">Mobile <span class="req" aria-hidden="true">*</span></span>
+                    <div class="phone-row">
+                      <select name="cc" aria-label="Country code" autocomplete="tel-country-code"></select>
+                      <input type="tel" name="phone" autocomplete="tel-national" inputmode="numeric" placeholder="98765 43210" maxlength="16" aria-labelledby="mobile-label">
+                    </div>
+                  </div>
                   <label class="field"><span>Company <span class="req" aria-hidden="true">*</span></span><input type="text" name="company" autocomplete="organization" required maxlength="120"></label>
-                  <label class="field"><span>Job title <span class="req" aria-hidden="true">*</span></span><input type="text" name="title" autocomplete="organization-title" placeholder="CFO, VP Finance, Head of Finance" required maxlength="120"></label>
+                  <label class="field"><span>Role <span class="req" aria-hidden="true">*</span></span>
+                    <select name="role" required>
+                      <option value="" selected disabled>Select your role</option>
+                      <option>Chief Financial Officer (CFO)</option>
+                      <option>Group CFO</option>
+                      <option>Deputy CFO</option>
+                      <option>Senior VP, Finance</option>
+                      <option>VP, Finance</option>
+                      <option>Director of Finance</option>
+                      <option>Finance Director</option>
+                      <option>Head of Finance</option>
+                      <option>Financial Controller</option>
+                      <option>Head of FP&amp;A</option>
+                      <option>Head of Treasury</option>
+                      <option>Head of Accounts</option>
+                      <option>Head of Tax</option>
+                      <option>Founder / CEO</option>
+                      <option>Chief Operating Officer (COO)</option>
+                      <option value="Other">Other</option>
+                    </select></label>
+                  <label class="field" id="title-other" hidden><span>Your job title <span class="req" aria-hidden="true">*</span></span><input type="text" name="title" autocomplete="organization-title" placeholder="Your job title" maxlength="120"></label>
                   <label class="field" id="invited-by-field" data-accept><span>Invited by (optional)</span><input type="text" name="invitedBy" placeholder="Who invited you" maxlength="120"></label>
                 </div>
               </fieldset>
@@ -101,7 +126,8 @@
   </div>
 </footer>
 
-<script src="assets/app.js?v=14"></script>
+<script src="assets/app.js?v=15"></script>
+<script src="assets/countries.js?v=15"></script>
 <script>
 (function () {
   var form = document.getElementById('reg-form');
@@ -142,13 +168,29 @@
   }
   applyMode();
 
+  wdFillCountries(f.cc, 'India');
+  var other = document.getElementById('title-other');
+  function syncRole() {
+    var isOther = f.role.value === 'Other';
+    other.hidden = !isOther;
+    if (!isOther) f.title.value = f.role.value || '';
+    else if ([].some.call(f.role.options, function (o) { return o.value && o.value !== 'Other' && o.value === f.title.value; })) f.title.value = '';
+  }
+  f.role.addEventListener('change', function () { syncRole(); if (f.role.value === 'Other') f.title.focus(); });
+  function setRole(title) {
+    if (!title) return;
+    var match = [].filter.call(f.role.options, function (o) { return o.value && o.value.toLowerCase() === String(title).toLowerCase(); })[0];
+    if (match) { f.role.value = match.value; } else { f.role.value = 'Other'; f.title.value = title; }
+    syncRole();
+  }
+
   if (inviteCode) {
     WD.get('invite', { code: inviteCode }).then(function (inv) {
       if (!inv || !inv.ok) return;
       if (!f.name.value) f.name.value = inv.inviteeName || '';
       if (!f.email.value) f.email.value = inv.inviteeEmail || '';
       if (!f.company.value) f.company.value = inv.inviteeCompany || '';
-      if (!f.title.value) f.title.value = inv.inviteeTitle || '';
+      if (!f.role.value) setRole(inv.inviteeTitle);
       var who = inv.inviterName + (inv.inviterTitle || inv.inviterCompany ? ', ' + [inv.inviterTitle, inv.inviterCompany].filter(Boolean).join(' at ') : '');
       var banner = document.getElementById('invited-banner');
       banner.textContent = '';
@@ -161,24 +203,28 @@
     });
   }
 
-  function validPhone(p) {
-    var d = String(p).replace(/[^\d]/g, '');
-    if (d.length === 12 && d.indexOf('91') === 0) d = d.slice(2);
-    if (d.length === 11 && d.charAt(0) === '0') d = d.slice(1);
-    return /^[6-9]\d{9}$/.test(d) || (String(p).trim().charAt(0) === '+' && d.length >= 8 && d.length <= 15);
+  function phoneDigits() {
+    var d = String(f.phone.value).replace(/[^\d]/g, '');
+    if (f.cc.value === '+91') { if (d.length === 12 && d.indexOf('91') === 0) d = d.slice(2); if (d.length === 11 && d.charAt(0) === '0') d = d.slice(1); }
+    return d;
+  }
+  function validPhone() {
+    var d = phoneDigits();
+    return f.cc.value === '+91' ? /^[6-9]\d{9}$/.test(d) : (d.length >= 6 && d.length <= 14);
   }
 
   form.addEventListener('submit', async function (ev) {
     ev.preventDefault();
     msg.hidden = true;
     var accept = mode() === 'accept';
-    var req = accept ? ['name', 'email', 'phone', 'company', 'title'] : ['name', 'email', 'company', 'title'];
-    ['name', 'email', 'phone', 'company', 'title'].forEach(function (k) { f[k].removeAttribute('aria-invalid'); });
-    var missing = req.filter(function (k) { return !f[k].value.trim(); });
+    syncRole();
+    var req = accept ? ['name', 'email', 'phone', 'company', 'role', 'title'] : ['name', 'email', 'company', 'role', 'title'];
+    ['name', 'email', 'phone', 'company', 'role', 'title'].forEach(function (k) { f[k].removeAttribute('aria-invalid'); });
+    var missing = req.filter(function (k) { return !String(f[k].value || '').trim(); });
     missing.forEach(function (k) { f[k].setAttribute('aria-invalid', 'true'); });
     if (missing.length) { WD.show(msg, 'Please fill in all required fields.'); f[missing[0]].focus(); return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.value.trim())) { f.email.setAttribute('aria-invalid', 'true'); WD.show(msg, 'Please enter a valid email address.'); f.email.focus(); return; }
-    if (accept && !validPhone(f.phone.value)) { f.phone.setAttribute('aria-invalid', 'true'); WD.show(msg, 'Please enter a valid mobile number.'); f.phone.focus(); return; }
+    if (accept && !validPhone()) { f.phone.setAttribute('aria-invalid', 'true'); WD.show(msg, f.cc.value === '+91' ? 'Please enter a 10 digit Indian mobile number.' : 'Please enter a valid mobile number.'); f.phone.focus(); return; }
     if (accept && !f.food.value) { WD.show(msg, 'Please choose your dining preference.'); return; }
     if (!f.privacy.checked) { WD.show(msg, 'Please accept the privacy notice to continue.'); return; }
 
@@ -186,7 +232,7 @@
     btn.disabled = true; btn.textContent = accept ? 'Reserving...' : 'Sending...';
     var res = await WD.post({
       action: 'register', rsvp: accept ? 'accept' : 'decline',
-      name: f.name.value.trim(), email: f.email.value.trim(), phone: accept ? f.phone.value.trim() : '',
+      name: f.name.value.trim(), email: f.email.value.trim(), phone: accept ? f.cc.value + ' ' + phoneDigits() : '',
       company: f.company.value.trim(), title: f.title.value.trim(), invitedBy: accept ? f.invitedBy.value.trim() : '',
       food: accept ? f.food.value : '', drinks: accept ? 'Non alcoholic' : '', notes: '',
       showOnList: false, updates: accept, privacy: f.privacy.checked,
