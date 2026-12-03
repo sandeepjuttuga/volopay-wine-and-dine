@@ -147,7 +147,7 @@ ol.programme { padding: 0; }
 form.plain { display: flex; flex-direction: column; gap: 32px; }
 fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 legend { font-family: var(--serif); font-size: 28px; margin-bottom: 18px; padding: 0; color: var(--ink); }
-.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px 28px; }
+.fields { display: grid; grid-template-columns: 1fr; gap: 28px; }
 label.field { display: flex; flex-direction: column; gap: 10px; font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
 label.field .req { color: var(--gold); }
 input[type=text], input[type=email], input[type=tel], input[type=password], textarea { width: 100%; min-height: 52px; padding: 0 2px; background: transparent; border: 0; border-bottom: 1px solid rgba(255,255,255,.25); border-radius: 0; color: var(--ink); font: 300 19px var(--sans); letter-spacing: 0; text-transform: none; }
@@ -218,3 +218,10 @@ footer.site-foot a:hover { color: var(--gold-hi); }
 .vn.v { border-color: #4CAF6A; } .vn.v::after { background: #4CAF6A; }
 .vn.n { border-color: #C0563F; } .vn.n::after { background: #C0563F; }
 .vn.none { border-color: transparent; }
+
+a.choice { text-decoration: none; color: var(--ink); }
+a.choice:hover { border-color: var(--gold); background: rgba(201,169,110,.06); color: var(--ink); }
+a.choice:hover .dot { border-color: var(--gold); }
+.rsvp-inner.narrow { max-width: 720px; }
+.reply-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 18px 22px; border: 1px solid var(--line); background: rgba(201,169,110,.05); font-size: 16px; color: var(--ink-2); }
+.reply-row strong { color: var(--gold-hi); font-weight: 500; }
