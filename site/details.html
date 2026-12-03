@@ -10,16 +10,16 @@
 <link rel="icon" href="assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@300;400;500;600&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=19">
+<link rel="stylesheet" href="assets/style.css?v=20">
 </head>
 <body>
 <header class="site-head">
   <div class="wrap topbar">
-    <a class="brand" href="index.html"><img src="assets/volopay-logo-white.png" alt="Volopay"><span>Finance After Hours</span></a>
+    <a class="brand" href="/"><img src="assets/volopay-logo-white.png" alt="Volopay"><span>Finance After Hours</span></a>
     <nav class="topnav" aria-label="Main">
-      <a class="navlink" href="index.html#evening">The evening</a>
-      <a class="navlink" href="index.html#programme">Programme</a>
-      <a class="navlink" href="index.html#menu">Menu</a>
+      <a class="navlink" href="/#evening">The evening</a>
+      <a class="navlink" href="/#programme">Programme</a>
+      <a class="navlink" href="/#menu">Menu</a>
     </nav>
   </div>
 </header>
@@ -45,7 +45,7 @@
             <input type="hidden" name="rsvp" value="">
             <div class="reply-row">
               <span>Your reply: <strong id="reply-label"></strong></span>
-              <a class="linkbtn" id="change-reply" href="register.html">Change reply</a>
+              <a class="linkbtn" id="change-reply" href="register">Change reply</a>
             </div>
             <div id="details" style="display:flex;flex-direction:column;gap:36px">
               <fieldset>
@@ -91,7 +91,7 @@
               <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
 
               <div class="checks">
-                <label class="check"><input type="checkbox" name="privacy"><span>I have read the <a href="privacy.html" target="_blank" rel="noopener">privacy notice</a> and agree to Volopay using my details for this event.</span></label>
+                <label class="check"><input type="checkbox" name="privacy"><span>I have read the <a href="privacy" target="_blank" rel="noopener">privacy notice</a> and agree to Volopay using my details for this event.</span></label>
               </div>
 
               <div class="alert err" id="form-msg" role="alert" hidden></div>
@@ -118,12 +118,12 @@
 <footer class="site-foot" style="margin-top:80px">
   <div class="wrap">
     <span>Presented by Volopay</span>
-    <a href="privacy.html">Privacy notice</a>
+    <a href="privacy">Privacy notice</a>
   </div>
 </footer>
 
-<script src="assets/app.js?v=19"></script>
-<script src="assets/countries.js?v=19"></script>
+<script src="assets/app.js?v=20"></script>
+<script src="assets/countries.js?v=20"></script>
 <script>
 (function () {
   var form = document.getElementById('reg-form');
@@ -144,12 +144,12 @@
   var reply = WD.param('r');
   if (reply !== 'accept' && reply !== 'decline') {
     var q = new URLSearchParams(location.search); q.delete('r');
-    location.replace('register.html' + (q.toString() ? '?' + q.toString() : ''));
+    location.replace('register' + (q.toString() ? '?' + q.toString() : ''));
     return;
   }
   f.rsvp.value = reply;
   var back = new URLSearchParams(location.search); back.delete('r');
-  document.getElementById('change-reply').href = 'register.html' + (back.toString() ? '?' + back.toString() : '');
+  document.getElementById('change-reply').href = 'register' + (back.toString() ? '?' + back.toString() : '');
   document.getElementById('reply-label').textContent = reply === 'accept' ? 'Joyfully accepts' : 'Regretfully declines';
   var title = document.getElementById('form-title');
   title.innerHTML = reply === 'accept' ? 'Hold a seat <span class="ital">at the table</span>' : 'We will <span class="ital">miss you</span>';
@@ -178,6 +178,15 @@
     var match = [].filter.call(f.role.options, function (o) { return o.value && o.value.toLowerCase() === String(title).toLowerCase(); })[0];
     if (match) { f.role.value = match.value; } else { f.role.value = 'Other'; f.title.value = title; }
     syncRole();
+  }
+
+  var by = (WD.param('by') || '').slice(0, 120);
+  if (by && !inviteCode) {
+    f.invitedBy.value = by;
+    var bn = document.getElementById('invited-banner');
+    bn.textContent = ''; bn.append('You were invited by ');
+    var bb = document.createElement('strong'); bb.textContent = by; bb.style.fontWeight = '500'; bb.style.color = 'var(--gold-hi)'; bn.append(bb);
+    bn.append('. We have added this to your reply.'); bn.hidden = false;
   }
 
   if (inviteCode) {
@@ -234,7 +243,7 @@
       showOnList: false, updates: accept, privacy: f.privacy.checked,
       inviteCode: inviteCode, source: WD.source(), website: f.website.value
     });
-    if (res && res.ok && res.code) { location.href = 'confirmed.html?g=' + encodeURIComponent(res.code) + '&new=1'; return; }
+    if (res && res.ok && res.code) { location.href = 'confirmed?g=' + encodeURIComponent(res.code) + '&new=1'; return; }
     if (res && res.ok && res.declined) {
       form.hidden = true;
       document.getElementById('invited-banner').hidden = true;

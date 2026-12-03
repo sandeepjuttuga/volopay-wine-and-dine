@@ -250,3 +250,17 @@ div.field { display: flex; flex-direction: column; gap: 10px; font-size: 12px; l
 .choice .perk { margin-top: 6px; padding-top: 14px; border-top: 1px solid var(--line-soft); font-size: 14px; color: var(--gold-hi); }
 .mini-legend { font-family: var(--sans); font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); font-weight: 500; margin-bottom: 12px; }
 .field-set .pill span { font-size: 14px; min-height: 42px; padding: 0 18px; }
+
+/* invite call to action beside the thank you */
+.invite-cta { flex: 1 1 340px; border: 1px solid var(--gold); background: linear-gradient(160deg, rgba(201,169,110,.12), rgba(201,169,110,.03)); padding: 30px 32px; display: flex; flex-direction: column; gap: 16px; }
+.invite-cta .h3 { font-size: 32px; }
+.invite-cta p { color: var(--ink-2); font-size: 16px; }
+.invite-cta strong { color: var(--gold-hi); font-weight: 500; }
+.cta-actions { display: flex; flex-direction: column; align-items: stretch; gap: 12px; }
+.cta-actions .btn { min-height: 50px; }
+.cta-actions .linkbtn { justify-content: center; color: var(--gold-hi); }
+.invite-cta .muted { font-size: 13px; }
+.next-steps { display: flex; flex-direction: column; gap: 18px; }
+.timeline.flat { flex-direction: row; flex-wrap: wrap; gap: 28px; }
+.timeline.flat li { flex: 1 1 240px; }
+.cta-actions .btn { letter-spacing: .16em; padding: 0 18px; white-space: nowrap; }

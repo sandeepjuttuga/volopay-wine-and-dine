@@ -560,7 +560,7 @@ function eventRows_(s, withDress) {
 function buildTemplate_(type, g, s) {
   var first = esc_(firstName_(g['Full name']));
   var site = site_(s);
-  var guestLink = site + '/confirmed.html?g=' + encodeURIComponent(g['Guest link code']);
+  var guestLink = site + '/confirmed?g=' + encodeURIComponent(g['Guest link code']);
   var map = s['Map link'] ? '<a href="' + esc_(s['Map link']) + '">Open in Google Maps</a>' : '';
   var venue = [esc_(s['Venue name']), esc_(s['Venue address'])].filter(String).join(', ');
   var date = esc_(s['Event date']);
@@ -598,8 +598,8 @@ function buildTemplate_(type, g, s) {
     case 'reconfirm':
       subject = 'Are you still joining us on Friday?';
       html = '<p>Dear ' + first + ',</p><p>We\'re finalising the tables and the menu for ' + ev + ' on ' + date + '. Please confirm with one click:</p>' +
-        '<p>' + button_(site + '/reconfirm.html?g=' + encodeURIComponent(g['Guest link code']) + '&a=yes', "Yes, I'm coming") +
-        button_(site + '/reconfirm.html?g=' + encodeURIComponent(g['Guest link code']) + '&a=no', "I can't make it", true) + '</p>' +
+        '<p>' + button_(site + '/reconfirm?g=' + encodeURIComponent(g['Guest link code']) + '&a=yes', "Yes, I'm coming") +
+        button_(site + '/reconfirm?g=' + encodeURIComponent(g['Guest link code']) + '&a=no', "I can't make it", true) + '</p>' +
         '<p>If your plans have changed, letting us know means someone on the waitlist can take your seat.</p>';
       break;
 
@@ -647,7 +647,7 @@ function sendInvite_(inv, s) {
     ', a private evening for finance leaders in ' + esc_(s['City'] || 'Bengaluru') + ', hosted by Volopay.</p>' + note +
     eventRows_(s, true) +
     '<p>Please use the link below to view your invitation and let us know if you can join.</p>' +
-    button_(site + '/invite.html?i=' + encodeURIComponent(inv['Invite link code']), 'View your invitation');
+    button_(site + '/invite?i=' + encodeURIComponent(inv['Invite link code']), 'View your invitation');
   var subject = inv['Inviter name'] + ' has invited you to ' + (s['Event name'] || 'Finance After Hours');
   return send_(inv['Invitee email'], subject, wrap_(html + signoff_(s), s), inv['Invite ID'], 'invite', s);
 }
