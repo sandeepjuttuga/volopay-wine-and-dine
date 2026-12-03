@@ -101,7 +101,7 @@ header.dark, .site-head { position: sticky; top: 0; z-index: 20; background: rgb
 .hero .actions { justify-content: center; margin-top: 56px; }
 .countdown { display: flex; justify-content: center; gap: clamp(24px, 6vw, 72px); margin: 64px 0 60px; }
 .countdown div { display: flex; flex-direction: column; align-items: center; gap: 10px; min-width: 70px; }
-.countdown b { font-family: var(--serif); font-weight: 400; font-size: clamp(40px, 6vw, 64px); line-height: 1; font-variant-numeric: oldstyle-nums; }
+.countdown b { font-family: var(--serif); font-weight: 400; font-size: clamp(40px, 6vw, 64px); line-height: 1; font-variant-numeric: lining-nums; }
 .countdown span { font-size: 12px; letter-spacing: .3em; text-transform: uppercase; color: var(--muted); }
 
 /* sections */
@@ -120,7 +120,7 @@ header.dark, .site-head { position: sticky; top: 0; z-index: 20; background: rgb
 .programme { max-width: 1230px; margin: 80px auto 0; border-top: 1px solid var(--line-soft); }
 .programme li { display: grid; grid-template-columns: 220px 1fr; gap: 24px; padding: 54px 0; border-bottom: 1px solid var(--line-soft); list-style: none; }
 @media (max-width: 640px) { .programme li { grid-template-columns: 1fr; gap: 8px; padding: 36px 0; } }
-.programme .when { font-family: var(--serif); font-size: 36px; color: var(--gold); font-variant-numeric: oldstyle-nums; }
+.programme .when { font-family: var(--serif); font-size: 36px; color: var(--gold); font-variant-numeric: lining-nums; }
 .programme h3 { font-size: clamp(28px, 3vw, 38px); }
 .programme p { color: var(--ink-2); font-size: 17px; margin-top: 8px; }
 ol.programme { padding: 0; }
@@ -264,3 +264,6 @@ div.field { display: flex; flex-direction: column; gap: 10px; font-size: 12px; l
 .timeline.flat { flex-direction: row; flex-wrap: wrap; gap: 28px; }
 .timeline.flat li { flex: 1 1 240px; }
 .cta-actions .btn { letter-spacing: .16em; padding: 0 18px; white-space: nowrap; }
+
+/* always show modern digits (the serif font defaults to old style figures, where 11 looks like II) */
+body, h1, h2, h3, strong, b, .facts strong, .event-grid strong, .summary span, .timeline i { font-variant-numeric: lining-nums; font-feature-settings: "lnum" 1, "onum" 0; }
