@@ -10,7 +10,7 @@
 <link rel="icon" href="assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600&display=swap">
-<link rel="stylesheet" href="assets/admin.css?v=17">
+<link rel="stylesheet" href="assets/admin.css?v=18">
 <style>
   .adm-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
   .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
@@ -114,14 +114,14 @@
 
     <section style="display:flex;flex-direction:column;gap:14px">
       <h2 class="h3">Invites</h2>
-      <div class="tablebox"><table class="inv"><thead><tr><th>Sent</th><th>Invited by</th><th>Invitee</th><th>Company</th><th>Status</th></tr></thead><tbody id="inv-body"></tbody></table></div>
+      <div class="tablebox"><table class="inv"><thead><tr><th>Sent</th><th>Invited by</th><th>Invitee</th><th>Relationship</th><th>Company</th><th>Status</th></tr></thead><tbody id="inv-body"></tbody></table></div>
     </section>
   </div>
 </main>
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script>if (window.top !== window.self) { document.documentElement.style.display = 'none'; window.top.location = window.self.location.href; }</script>
-<script src="assets/app.js?v=17"></script>
+<script src="assets/app.js?v=18"></script>
 <script>
 (function () {
   var KEY = 'wd_admin_session';
@@ -220,12 +220,12 @@
     var tb = $('inv-body'); tb.textContent = '';
     state.invites.slice().reverse().forEach(function (i) {
       var tr = document.createElement('tr');
-      [i.at, i.inviter, i.invitee + ' · ' + i.email, [i.title, i.company].filter(Boolean).join(', '), i.status].forEach(function (v) {
+      [i.at, i.inviter, i.invitee + ' · ' + i.email, i.relationship, [i.title, i.company].filter(Boolean).join(', '), i.status].forEach(function (v) {
         var td = document.createElement('td'); td.textContent = v || ''; tr.appendChild(td);
       });
       tb.appendChild(tr);
     });
-    if (!state.invites.length) { var tr = document.createElement('tr'); var td = document.createElement('td'); td.colSpan = 5; td.textContent = 'No invites sent yet.'; td.className = 'muted'; tr.appendChild(td); tb.appendChild(tr); }
+    if (!state.invites.length) { var tr = document.createElement('tr'); var td = document.createElement('td'); td.colSpan = 6; td.textContent = 'No invites sent yet.'; td.className = 'muted'; tr.appendChild(td); tb.appendChild(tr); }
   }
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }

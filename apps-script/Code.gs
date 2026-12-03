@@ -304,6 +304,8 @@ function invite_(b) {
   if (!String(b.name || '').trim()) return { ok: false, error: 'missing', field: 'name' };
   if (!validEmail_(b.email)) return { ok: false, error: 'bad_email' };
   if (b.consent !== true) return { ok: false, error: 'consent' };
+  var relations = ['Colleague at my company', 'Finance peer at another company', 'Friend', 'Other'];
+  var relationship = relations.indexOf(b.relationship) >= 0 ? b.relationship : '';
   if (!throttle_('inv_' + g['Guest ID'], 8, 3600)) return { ok: false, error: 'busy' };
   if (/(https?:\/\/|www\.|\.(com|in|co|net|org|io|xyz|link|ly)\b)/i.test(String(b.note || '') + ' ' + String(b.name || ''))) return { ok: false, error: 'no_links' };
 
@@ -326,7 +328,8 @@ function invite_(b) {
     'Invitee title': safe_(b.title),
     'Note': safe_(String(b.note || '').slice(0, 280)),
     'Invite link code': code,
-    'Status': approved ? 'Sent' : 'Queued'
+    'Status': approved ? 'Sent' : 'Queued',
+    'Relationship': relationship
   };
   appendObj_(ish, inv);
   setCell_(gsh, g._row, 'Invites left', left - 1);
@@ -396,7 +399,7 @@ function admin_(b) {
     });
     var invites = rows_(sheet_(TAB.invites)).filter(function (r) { return r['Invite ID']; }).map(function (r) {
       return { id: r['Invite ID'], at: String(r['Sent at']), inviter: r['Inviter name'], invitee: r['Invitee name'],
-        email: r['Invitee email'], company: r['Invitee company'], title: r['Invitee title'], status: r['Status'] };
+        email: r['Invitee email'], company: r['Invitee company'], title: r['Invitee title'], status: r['Status'], relationship: r['Relationship'] || '' };
     });
     return { ok: true, guests: guests, invites: invites,
       settings: { seatLimit: Number(s['Seat limit']) || 50, open: s['Registrations open'] === true, eventName: s['Event name'] } };
