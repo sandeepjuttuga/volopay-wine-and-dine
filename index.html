@@ -12,16 +12,16 @@
 <link rel="icon" href="assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@300;400;500;600&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=19">
+<link rel="stylesheet" href="assets/style.css?v=20">
 </head>
 <body>
 <header class="site-head">
   <div class="wrap topbar">
-    <a class="brand" href="index.html"><img src="assets/volopay-logo-white.png" alt="Volopay"><span>Finance After Hours</span></a>
+    <a class="brand" href="/"><img src="assets/volopay-logo-white.png" alt="Volopay"><span>Finance After Hours</span></a>
     <nav class="topnav" aria-label="Main">
       <a class="navlink" href="#evening">The evening</a>
       <a class="navlink" href="#programme">Programme</a>
-      <a class="btn small" href="register.html" data-rsvp>RSVP <span aria-hidden="true">&rarr;</span></a>
+      <a class="btn small" href="register" data-rsvp>RSVP <span aria-hidden="true">&rarr;</span></a>
     </nav>
   </div>
 </header>
@@ -64,7 +64,7 @@
             <div><small>Dress</small><strong>Smart casual</strong></div>
           </div>
           <div class="actions">
-            <a class="btn" href="register.html" id="hero-rsvp" data-rsvp>Reserve your seat <span aria-hidden="true">&rarr;</span></a>
+            <a class="btn" href="register" id="hero-rsvp" data-rsvp>Reserve your seat <span aria-hidden="true">&rarr;</span></a>
             <a class="btn outline" href="#evening">The evening</a>
           </div>
           <div class="countdown" aria-label="Time until the evening" id="countdown">
@@ -118,7 +118,7 @@
           <h2 class="h2">Will you be <span class="ital">joining us?</span></h2>
           <p class="muted" style="font-size:18px">Friday, 11 December 2026 · 7:30 PM · SALT · Miraya Rose, Whitefield, Bengaluru</p>
           <div class="actions" style="justify-content:center">
-            <a class="btn" href="register.html" data-rsvp>Reply to the invitation <span aria-hidden="true">&rarr;</span></a>
+            <a class="btn" href="register" data-rsvp>Reply to the invitation <span aria-hidden="true">&rarr;</span></a>
           </div>
           <p class="muted">Takes about a minute. Each seat is confirmed personally by the Volopay team.</p>
         </div>
@@ -141,11 +141,11 @@
 <footer class="site-foot" style="margin-top:100px">
   <div class="wrap">
     <span>Presented by Volopay</span>
-    <a href="privacy.html">Privacy notice</a>
+    <a href="privacy">Privacy notice</a>
   </div>
 </footer>
 
-<script src="assets/app.js?v=19"></script>
+<script src="assets/app.js?v=20"></script>
 <script>
 (function () {
   // countdown to Friday 11 December 2026, 7:30 PM India time
@@ -162,9 +162,9 @@
   tick(); setInterval(tick, 1000);
 
   // old invite links pointed here; send them to the RSVP page
-  if (WD.param('i')) { location.replace('register.html' + location.search); return; }
+  if (WD.param('i')) { location.replace('register' + location.search); return; }
   var src = WD.source();
-  if (src) document.querySelectorAll('[data-rsvp]').forEach(function (a) { a.href = 'register.html?src=' + encodeURIComponent(src); });
+  if (src) document.querySelectorAll('[data-rsvp]').forEach(function (a) { a.href = 'register?src=' + encodeURIComponent(src); });
   WD.get('status').then(function (res) {
     if (res && res.ok && res.open === false) {
       document.querySelectorAll('[data-rsvp]').forEach(function (a) { a.textContent = 'Our table is full'; a.classList.add('is-disabled'); a.removeAttribute('href'); });

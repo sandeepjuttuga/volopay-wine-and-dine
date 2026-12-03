@@ -10,16 +10,16 @@
 <link rel="icon" href="assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@300;400;500;600&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=19">
+<link rel="stylesheet" href="assets/style.css?v=20">
 </head>
 <body>
 <header class="site-head">
   <div class="wrap topbar">
-    <a class="brand" href="index.html"><img src="assets/volopay-logo-white.png" alt="Volopay"><span>Finance After Hours</span></a>
+    <a class="brand" href="/"><img src="assets/volopay-logo-white.png" alt="Volopay"><span>Finance After Hours</span></a>
     <nav class="topnav" aria-label="Main">
-      <a class="navlink" href="index.html#evening">The evening</a>
-      <a class="navlink" href="index.html#programme">Programme</a>
-      <a class="navlink" href="index.html#menu">Menu</a>
+      <a class="navlink" href="/#evening">The evening</a>
+      <a class="navlink" href="/#programme">Programme</a>
+      <a class="navlink" href="/#menu">Menu</a>
     </nav>
   </div>
 </header>
@@ -42,8 +42,8 @@
           </div>
 
           <div class="choices" id="choices" aria-label="Your reply">
-            <a class="choice" data-reply="accept" href="form.html?r=accept"><span class="dot" aria-hidden="true"></span><span class="ico" aria-hidden="true">&#10022;</span><strong>Joyfully accepts</strong><span class="d">Count me in. Hold a seat at the table.</span><span class="perk">After you RSVP, you can invite up to 2 finance friends to join you.</span></a>
-            <a class="choice" data-reply="decline" href="form.html?r=decline"><span class="dot" aria-hidden="true"></span><span class="ico" aria-hidden="true">&#9671;</span><strong>Regretfully declines</strong><span class="d">Can't make this one. Keep me in mind for the next.</span></a>
+            <a class="choice" data-reply="accept" href="details?r=accept"><span class="dot" aria-hidden="true"></span><span class="ico" aria-hidden="true">&#10022;</span><strong>Joyfully accepts</strong><span class="d">Count me in. Hold a seat at the table.</span><span class="perk">After you RSVP, you can invite up to 2 finance friends to join you.</span></a>
+            <a class="choice" data-reply="decline" href="details?r=decline"><span class="dot" aria-hidden="true"></span><span class="ico" aria-hidden="true">&#9671;</span><strong>Regretfully declines</strong><span class="d">Can't make this one. Keep me in mind for the next.</span></a>
           </div>
 
         </div>
@@ -55,18 +55,18 @@
 <footer class="site-foot" style="margin-top:80px">
   <div class="wrap">
     <span>Presented by Volopay</span>
-    <a href="privacy.html">Privacy notice</a>
+    <a href="privacy">Privacy notice</a>
   </div>
 </footer>
 
-<script src="assets/app.js?v=19"></script>
+<script src="assets/app.js?v=20"></script>
 <script>
 (function () {
   var q = new URLSearchParams(location.search);
   WD.source();
   document.querySelectorAll('#choices a[data-reply]').forEach(function (a) {
     var p = new URLSearchParams(q); p.set('r', a.getAttribute('data-reply'));
-    a.href = 'form.html?' + p.toString();
+    a.href = 'details?' + p.toString();
   });
   WD.get('status').then(function (res) {
     if (res && res.ok && res.open === false) {
@@ -74,6 +74,13 @@
       document.getElementById('closed-panel').hidden = false;
     }
   });
+  var by = (WD.param('by') || '').slice(0, 120);
+  if (by && !WD.param('i')) {
+    var bn = document.getElementById('invited-banner');
+    bn.textContent = ''; bn.append('You were invited by ');
+    var bb = document.createElement('strong'); bb.textContent = by; bb.style.fontWeight = '500'; bb.style.color = 'var(--gold-hi)'; bn.append(bb);
+    bn.append('.'); bn.hidden = false;
+  }
   var inviteCode = WD.param('i');
   if (inviteCode) {
     WD.get('invite', { code: inviteCode }).then(function (inv) {

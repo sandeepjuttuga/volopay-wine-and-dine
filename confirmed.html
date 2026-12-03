@@ -10,12 +10,12 @@
 <link rel="icon" href="assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@300;400;500;600&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=19">
+<link rel="stylesheet" href="assets/style.css?v=20">
 </head>
 <body>
 <header class="site-head">
   <div class="wrap topbar">
-    <a class="brand" href="index.html"><img src="assets/volopay-logo-white.png" alt="Volopay"><span>Finance After Hours</span></a>
+    <a class="brand" href="/"><img src="assets/volopay-logo-white.png" alt="Volopay"><span>Finance After Hours</span></a>
     <span class="topmeta">Friday, 11 December · 7:30 PM · SALT · Miraya Rose, Whitefield, Bengaluru</span>
   </div>
 </header>
@@ -26,7 +26,7 @@
   <div class="center-msg" id="missing" hidden>
     <h1 class="h2">Open this page from your email</h1>
     <p class="lead">This page is personal to each guest. Use the link in your Finance After Hours email, or register below if you have not yet.</p>
-    <div class="actions"><a class="btn" href="register.html">Register here</a></div>
+    <div class="actions"><a class="btn" href="register">Register here</a></div>
   </div>
 
   <div id="content" hidden style="display:flex;flex-direction:column;gap:48px">
@@ -36,11 +36,17 @@
         <h1 class="h2" id="headline" style="font-size:clamp(34px,4.5vw,52px)">Thank you. You are registered.</h1>
         <p class="lead" id="status-text">We have emailed you a copy of your registration. The Volopay team will be in touch shortly to confirm your seat.</p>
       </div>
-      <ol class="timeline">
-        <li class="done" id="t1"><i>1</i><span><strong>Registration received.</strong> Done.</span></li>
-        <li id="t2"><i>2</i><span><strong>Seat confirmation</strong> by email, with a calendar invite.</span></li>
-        <li id="t3"><i>3</i><span><strong>A reconfirmation email</strong> before the evening, with directions.</span></li>
-      </ol>
+      <aside class="invite-cta" id="invite-cta">
+        <div class="eyebrow">Don't come alone</div>
+        <h2 class="h3">Bring a finance friend</h2>
+        <p>You can invite up to <strong id="cta-left">2</strong> peers to the table. Pick the easiest way:</p>
+        <div class="cta-actions">
+          <a class="btn" href="#invite-panel" id="cta-email">Invite by email</a>
+          <a class="btn outline" id="cta-whatsapp" href="#" target="_blank" rel="noopener">Share on WhatsApp</a>
+          <button class="linkbtn" type="button" id="cta-copy">Copy your invite link</button>
+        </div>
+        <p class="muted" id="cta-note">Friends who register through your link are linked to you. Every seat is still confirmed by the Volopay team.</p>
+      </aside>
     </section>
 
     <section class="event-card" aria-labelledby="event-card-title">
@@ -53,11 +59,20 @@
       </div>
     </section>
 
-    <section class="panel" style="flex-direction:row;flex-wrap:wrap;gap:40px">
+    <section class="next-steps" aria-labelledby="next-title">
+      <div class="eyebrow" id="next-title">What happens next</div>
+      <ol class="timeline flat">
+        <li class="done" id="t1"><i>1</i><span><strong>Registration received.</strong> Done.</span></li>
+        <li id="t2"><i>2</i><span><strong>Seat confirmation</strong> by email, with a calendar invite.</span></li>
+        <li id="t3"><i>3</i><span><strong>A reconfirmation email</strong> before the evening, with directions.</span></li>
+      </ol>
+    </section>
+
+    <section class="panel" id="invite-panel" style="flex-direction:row;flex-wrap:wrap;gap:40px;scroll-margin-top:100px">
       <div style="flex:1 1 420px;min-width:0;display:flex;flex-direction:column;gap:20px">
         <div style="display:flex;flex-direction:column;gap:8px">
-          <h2 class="h3" style="font-size:32px">Don't come alone</h2>
-          <p class="lead" style="font-size:16px">Invite your finance friends too. You can bring up to <strong id="max-inv">2</strong> peers to the table, and they'll receive a personal invite from you.</p>
+          <h2 class="h3" style="font-size:32px">Send a personal invite</h2>
+          <p class="lead" style="font-size:16px">We email them an invitation in your name, with the evening's details and a link to RSVP. You can send up to <strong id="max-inv">2</strong>.</p>
         </div>
 
         <form id="inv-form" novalidate style="display:flex;flex-direction:column;gap:20px">
@@ -104,7 +119,7 @@
   </div>
 </main>
 
-<script src="assets/app.js?v=19"></script>
+<script src="assets/app.js?v=20"></script>
 <script>
 (async function () {
   var code = WD.param('g');
@@ -144,10 +159,27 @@
   var leftText = document.getElementById('left-text');
   function renderLeft() {
     leftText.textContent = left + (left === 1 ? ' invite left' : ' invites left');
+    document.getElementById('cta-left').textContent = Math.max(left, 0);
     if (left <= 0) { form.hidden = true; document.getElementById('none-left').hidden = false; }
   }
   renderLeft();
-  if (g.status === 'Declined') { form.hidden = true; }
+  if (g.status === 'Declined' || g.status === 'Not attending') { form.hidden = true; document.getElementById('invite-cta').hidden = true; document.getElementById('invite-panel').hidden = true; }
+
+  // quick invite options next to the thank you
+  var shareLink = location.origin + '/register?by=' + encodeURIComponent(g.fullName || name);
+  var shareText = "I'm attending Finance After Hours, a private evening for finance leaders hosted by Volopay. Friday, 11 December, 7:30 PM at SALT · Miraya Rose, Whitefield, Bengaluru. Join me: ";
+  document.getElementById('cta-whatsapp').href = 'https://wa.me/?text=' + encodeURIComponent(shareText + shareLink + '&src=whatsapp');
+  document.getElementById('cta-email').addEventListener('click', function (ev) {
+    ev.preventDefault();
+    document.getElementById('invite-panel').scrollIntoView({ behavior: 'smooth' });
+    setTimeout(function () { form.elements.name.focus({ preventScroll: true }); }, 450);
+  });
+  document.getElementById('cta-copy').addEventListener('click', async function () {
+    var link = shareLink + '&src=link';
+    try { await navigator.clipboard.writeText(link); this.textContent = 'Link copied'; }
+    catch (e) { window.prompt('Copy your invite link', link); }
+    var b = this; setTimeout(function () { b.textContent = 'Copy your invite link'; }, 2500);
+  });
 
   // live preview
   var f = form.elements;
