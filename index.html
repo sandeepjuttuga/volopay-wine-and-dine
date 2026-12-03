@@ -12,7 +12,7 @@
 <link rel="icon" href="assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@300;400;500;600&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=11">
+<link rel="stylesheet" href="assets/style.css?v=12">
 </head>
 <body>
 <header class="site-head">
@@ -33,7 +33,7 @@
         <div class="hero">
           <div class="eyebrow">Volopay requests the pleasure of your company</div>
           <div class="cheers">Cheers</div>
-          <svg class="glasses" viewBox="0 0 170 220" role="img" aria-label="Two champagne flutes raised in a toast">
+          <svg class="glasses" viewBox="0 0 170 220" role="img" aria-label="Two glasses raised in a toast">
             <defs>
               <linearGradient id="gl" x1="0" x2="1" y1="0" y2="0" gradientUnits="objectBoundingBox"><stop offset="0" stop-color="#A9864E"/><stop offset=".5" stop-color="#EEDDB0"/><stop offset="1" stop-color="#C9A96E"/></linearGradient>
               <linearGradient id="fz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3E3B8"/><stop offset="1" stop-color="#B89356"/></linearGradient>
@@ -81,7 +81,7 @@
   <section class="section center" id="evening">
     <div class="wrap">
       <div class="eyebrow">The evening</div>
-      <p class="statement">A small table of CFOs, VPs and heads of finance. Good food, a few considered pours, and a candid conversation about running finance today. No <s>keynotes</s>, no <s>slides</s>, no <s>pitches</s>. <span class="ital">Just the table.</span></p>
+      <p class="statement">A small table of CFOs, VPs and heads of finance. Good food, good company, and a candid conversation about running finance today. No <s>keynotes</s>, no <s>slides</s>, no <s>pitches</s>. <span class="ital">Just the table.</span></p>
       <div class="pillars" style="text-align:left">
         <div>
           <i>i.</i>
@@ -102,10 +102,10 @@
       <div class="eyebrow">Programme</div>
       <h2 class="h2" style="margin-top:28px">The shape of <span class="ital">the night</span></h2>
       <ol class="programme" style="text-align:left">
-        <li><span class="when">7:30</span><div><h3>Arrivals &amp; welcome drinks</h3><p>Champagne, mocktails and small bites as guests arrive and settle in.</p></div></li>
+        <li><span class="when">7:30</span><div><h3>Arrivals &amp; welcome drinks</h3><p>Mocktails and small bites as guests arrive and settle in.</p></div></li>
         <li><span class="when">8:00</span><div><h3>A toast to the year</h3><p>A short welcome from the Volopay team, and a toast to the year behind us. Cheers.</p></div></li>
         <li><span class="when">8:30</span><div><h3>Dinner is served</h3><p>Dinner, served to your preferences, with open conversation around the table. Nobody presents; everybody contributes.</p></div></li>
-        <li><span class="when">10:00</span><div><h3>Dessert &amp; coffee</h3><p>A sweet close to the evening, with the bar open for one last drink. Stay on as long as you like.</p></div></li>
+        <li><span class="when">10:00</span><div><h3>Dessert &amp; coffee</h3><p>A sweet close to the evening. Stay on as long as you like.</p></div></li>
       </ol>
     </div>
   </section>
@@ -154,15 +154,6 @@
                 </div>
               </fieldset>
 
-              <fieldset data-accept>
-                <legend>Your pour</legend>
-                <div class="pills">
-                  <label class="pill"><input type="radio" name="drinks" value="Alcoholic"><span>Alcoholic</span></label>
-                  <label class="pill"><input type="radio" name="drinks" value="Non alcoholic"><span>Non alcoholic</span></label>
-                  <label class="pill"><input type="radio" name="drinks" value="Prefer not to say"><span>Prefer not to say</span></label>
-                </div>
-                <p class="muted" style="margin-top:14px">Used only to plan the bar. Never shown to other guests.</p>
-              </fieldset>
 
               <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
 
@@ -207,7 +198,7 @@
   </div>
 </footer>
 
-<script src="assets/app.js?v=11"></script>
+<script src="assets/app.js?v=12"></script>
 <script>
 (function () {
   // countdown to Friday 11 December 2026, 7:30 PM India time
@@ -290,7 +281,6 @@
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.value.trim())) { f.email.setAttribute('aria-invalid', 'true'); WD.show(msg, 'Please enter a valid email address.'); f.email.focus(); return; }
     if (accept && !validPhone(f.phone.value)) { f.phone.setAttribute('aria-invalid', 'true'); WD.show(msg, 'Please enter a valid mobile number.'); f.phone.focus(); return; }
     if (accept && !f.food.value) { WD.show(msg, 'Please choose your dining preference.'); return; }
-    if (accept && !f.drinks.value) { WD.show(msg, 'Please choose your pour.'); return; }
     if (!f.privacy.checked) { WD.show(msg, 'Please accept the privacy notice to continue.'); return; }
 
     var label = btn.innerHTML;
@@ -299,7 +289,7 @@
       action: 'register', rsvp: accept ? 'accept' : 'decline',
       name: f.name.value.trim(), email: f.email.value.trim(), phone: accept ? f.phone.value.trim() : '',
       company: f.company.value.trim(), title: f.title.value.trim(), invitedBy: accept ? f.invitedBy.value.trim() : '',
-      food: accept ? f.food.value : '', drinks: accept ? f.drinks.value : '', notes: '',
+      food: accept ? f.food.value : '', drinks: accept ? 'Non alcoholic' : '', notes: '',
       showOnList: false, updates: accept, privacy: f.privacy.checked,
       inviteCode: inviteCode, source: WD.source(), website: f.website.value
     });
