@@ -606,8 +606,9 @@ function buildTemplate_(type, g, s) {
     case 'dayof':
       subject = 'See you tonight at 7:30 PM';
       var contact = s['Contact name'] && s['Contact phone'] ? '<p>If you need help finding us, call ' + esc_(s['Contact name']) + ' on ' + esc_(s['Contact phone']) + '.</p>' : '';
-      html = '<p>Dear ' + first + ',</p><p>A quick reminder that ' + ev + ' is tonight.</p>' +
-        details_([['Venue', venue], ['Map', map], ['Time', 'From 7:30 PM']]) + contact;
+      html = '<p>Dear ' + first + ',</p><p>A quick reminder that ' + ev + ' is tonight. We look forward to welcoming you.</p>' +
+        details_([['Venue', venue], ['Time', '7:30 PM onwards'], ['Dress', 'Smart casual']]) +
+        (s['Map link'] ? '<p>' + button_(s['Map link'], 'Get directions to the venue') + '</p>' : '') + contact;
       break;
 
     case 'regret':
